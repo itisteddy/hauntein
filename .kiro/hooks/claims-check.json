@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "claims-check",
+      "description": "Review user-facing copy against medical-safety steering when UI files are saved.",
+      "trigger": "PostFileSave",
+      "matcher": "src/ui/.*\\.(tsx|ts|json)$",
+      "action": {
+        "type": "agent",
+        "prompt": "Check user-facing copy in the changed file against .kiro/steering/medical-safety.md. List any violations (medical claims, medication brand names, shame or 'eat less' language, missing disclaimer where required). Fix clear violations in that file. If there are none, say so and stop."
+      }
+    }
+  ]
+}

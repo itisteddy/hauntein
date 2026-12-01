@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "typecheck-on-save",
+      "description": "Typecheck and lint TypeScript after a save. Enable after the Vite scaffold exists.",
+      "trigger": "PostFileSave",
+      "matcher": "\\.(ts|tsx)$",
+      "action": {
+        "type": "command",
+        "command": "npx tsc --noEmit -p . && npx eslint ."
+      },
+      "timeout": 120
+    }
+  ]
+}

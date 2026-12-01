@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "readme-kiro-sync",
+      "description": "Keep the README 'How Kiro was used' counts in sync when Kiro artifacts change.",
+      "trigger": "PostFileSave",
+      "matcher": "\\.kiro/(specs|steering|hooks)/",
+      "action": {
+        "type": "agent",
+        "prompt": "Update the README section 'How Kiro was used' so the counts table matches the current .kiro tree (specs, hooks, steering files, agents). Do not invent hook-run counts, test results, or build facts. Leave [FILL AFTER BUILD] placeholders in place unless a real number is already documented in docs/kiro-log.md."
+      }
+    }
+  ]
+}

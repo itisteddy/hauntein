@@ -1,0 +1,30 @@
+# Dependencies and build output
+node_modules/
+dist/
+build/
+.vite/
+coverage/
+.netlify/
+playwright-report/
+test-results/
+*.tsbuildinfo
+
+# Secrets — never commit keys
+.env
+.env.*
+!.env.example
+
+# OS and editor
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/
+*.swp
+
+# IMPORTANT (Kiroween 2026 rules):
+# Do NOT ignore .kiro/ or any of its subfolders.
+# The official rules require a /.kiro directory at the repo root
+# (specs, hooks, steering) and say that adding it to .gitignore
+# could disqualify the submission.
+# .kiro/

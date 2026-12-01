@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "test-domain-on-save",
+      "description": "Re-run related Vitest files, including fast-check properties, when domain modules are saved. Enable after npm test works.",
+      "trigger": "PostFileSave",
+      "matcher": "src/domain/.*\\.ts$",
+      "action": {
+        "type": "command",
+        "command": "npx vitest related --run"
+      },
+      "timeout": 120
+    }
+  ]
+}
