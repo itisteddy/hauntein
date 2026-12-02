@@ -113,3 +113,9 @@ All application code, tests and spec checkbox updates were written by Kiro CLI 3
 
 - Netlify served its own logo for `/favicon.ico` because the origin had none. Added `public/favicon.ico` (16/32/48 px, downscaled from `icon-512.png`) and a `<link rel="icon" href="/favicon.ico" sizes="48x48">` in `index.html`, keeping the SVG icon link.
 - `tests/e2e/polish.spec.ts` now asserts `/favicon.ico` returns 200 with an `image/x-icon`, `image/vnd.microsoft.icon` or `image/png` content type, replacing the old "not an image" assertion.
+
+### NOT_CONFIGURED hardening (vision, fdc)
+
+- Live symptom: with no env vars set by us, `POST /api/vision` returned 400/502, which are only reachable after the key check. The source check (`if (!key)`) was correct for unset keys, and it was only unit-tested with `env: {}`. We could not inspect the deployed runtime env, so the exact value that passed the check is not confirmed. Any truthy non-key value (whitespace, a literal `undefined`, a placeholder) would pass the old check and reach Gemini, which then rejects it (the quick 502).
+- Fix: `netlify/functions/lib/env.ts` adds `readApiKey` (trims, rejects empty, whitespace-containing, under 8 characters, `undefined`/`null`/`false` and placeholder-style values) and `runtimeEnv`, a Proxy that reads `process.env` on each access instead of holding the object from module load. Both `vision.ts` and `fdc.ts` use them. The 503 code and message are unchanged, and no key values are logged.
+- Tests: vision unit tests cover absent, empty, whitespace-only, `undefined` and placeholder keys with a valid body (and a bad body), with zero upstream calls. FDC has the same cases. A fake key `fake-key` still works.

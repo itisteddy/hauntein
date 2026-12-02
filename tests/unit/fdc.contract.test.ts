@@ -132,6 +132,19 @@ describe('fdc function contract', () => {
     expect(f.calls).toHaveLength(0);
   });
 
+  it.each([
+    ['empty', { FDC_API_KEY: '' }],
+    ['whitespace-only', { FDC_API_KEY: '   ' }],
+    ['literal undefined', { FDC_API_KEY: 'undefined' }],
+    ['placeholder', { FDC_API_KEY: 'your_key_here' }],
+  ])('returns NOT_CONFIGURED with no upstream call for a %s key', async (_n, env) => {
+    const f = queueFetch();
+    const res = await handleFdc(get('egg'), deps(f.fn, { env }));
+    expect(res.status).toBe(503);
+    expect(await code(res)).toBe('NOT_CONFIGURED');
+    expect(f.calls).toHaveLength(0);
+  });
+
   it('validates method and q', async () => {
     const f = queueFetch();
     expect(

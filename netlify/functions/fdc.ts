@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { RATE_LIMIT, type FdcMatch } from '../../src/services/contracts';
+import { readApiKey, runtimeEnv } from './lib/env';
 import { clientIp, errorResponse, json } from './lib/http';
 import { createRateLimiter, type RateLimiter } from './lib/rate-limit';
 
@@ -89,7 +90,7 @@ export async function handleFdc(req: Request, deps: FdcDeps): Promise<Response> 
   if (req.method !== 'GET') {
     return errorResponse(405, 'METHOD_NOT_ALLOWED', 'Use GET with a q parameter.');
   }
-  const key = deps.env.FDC_API_KEY;
+  const key = readApiKey(deps.env, 'FDC_API_KEY');
   if (!key) {
     console.error('fdc: FDC_API_KEY is not set');
     return errorResponse(
@@ -134,7 +135,7 @@ export async function handleFdc(req: Request, deps: FdcDeps): Promise<Response> 
 }
 
 const defaultDeps: FdcDeps = {
-  env: process.env,
+  env: runtimeEnv(),
   fetch: (...a) => fetch(...a),
   limiter: createRateLimiter({ ...RATE_LIMIT, now: Date.now }),
   now: Date.now,

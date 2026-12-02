@@ -5,6 +5,7 @@ import {
   sanitizeCandidates,
   visionRequestSchema,
 } from '../../src/services/contracts';
+import { readApiKey, runtimeEnv } from './lib/env';
 import { clientIp, errorResponse, json } from './lib/http';
 import { createRateLimiter, type RateLimiter } from './lib/rate-limit';
 
@@ -113,7 +114,7 @@ export async function handleVision(req: Request, deps: VisionDeps): Promise<Resp
   if (req.method !== 'POST') {
     return errorResponse(405, 'METHOD_NOT_ALLOWED', 'Use POST with a JSON body.');
   }
-  const key = deps.env.GEMINI_API_KEY;
+  const key = readApiKey(deps.env, 'GEMINI_API_KEY');
   if (!key) {
     console.error('vision: GEMINI_API_KEY is not set');
     return errorResponse(
@@ -167,7 +168,7 @@ export async function handleVision(req: Request, deps: VisionDeps): Promise<Resp
 }
 
 const defaultDeps: VisionDeps = {
-  env: process.env,
+  env: runtimeEnv(),
   fetch: (...a) => fetch(...a),
   limiter: createRateLimiter({ ...RATE_LIMIT, now: Date.now }),
   sleep: (ms) => new Promise((r) => setTimeout(r, ms)),

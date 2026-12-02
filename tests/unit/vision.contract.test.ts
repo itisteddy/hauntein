@@ -114,6 +114,22 @@ describe('vision function contract', () => {
     expect(f.calls).toHaveLength(0);
   });
 
+  it.each([
+    ['absent', {}],
+    ['empty', { GEMINI_API_KEY: '' }],
+    ['whitespace-only', { GEMINI_API_KEY: '   \t\n' }],
+    ['literal undefined', { GEMINI_API_KEY: 'undefined' }],
+    ['placeholder', { GEMINI_API_KEY: 'your_key_here' }],
+  ])('returns 503 NOT_CONFIGURED with no upstream call for a %s key and a valid body', async (_n, env) => {
+    const f = queueFetch(jsonRes(fixture('gemini/ok.json')));
+    const res = await handleVision(photo(), deps(f.fn, { env }));
+    expect(res.status).toBe(503);
+    expect(await code(res)).toBe('NOT_CONFIGURED');
+    expect(f.calls).toHaveLength(0);
+    const bad = await handleVision(post('{nope'), deps(f.fn, { env }));
+    expect(bad.status).toBe(503);
+  });
+
   it('rejects non-POST, bad JSON and bad shapes', async () => {
     const f = queueFetch();
     const get = await handleVision(new Request('http://x/api/vision'), deps(f.fn));
