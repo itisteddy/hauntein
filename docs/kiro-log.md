@@ -119,3 +119,10 @@ All application code, tests and spec checkbox updates were written by Kiro CLI 3
 - Live symptom: with no env vars set by us, `POST /api/vision` returned 400/502, which are only reachable after the key check. The source check (`if (!key)`) was correct for unset keys, and it was only unit-tested with `env: {}`. We could not inspect the deployed runtime env, so the exact value that passed the check is not confirmed. Any truthy non-key value (whitespace, a literal `undefined`, a placeholder) would pass the old check and reach Gemini, which then rejects it (the quick 502).
 - Fix: `netlify/functions/lib/env.ts` adds `readApiKey` (trims, rejects empty, whitespace-containing, under 8 characters, `undefined`/`null`/`false` and placeholder-style values) and `runtimeEnv`, a Proxy that reads `process.env` on each access instead of holding the object from module load. Both `vision.ts` and `fdc.ts` use them. The 503 code and message are unchanged, and no key values are logged.
 - Tests: vision unit tests cover absent, empty, whitespace-only, `undefined` and placeholder keys with a valid body (and a bad body), with zero upstream calls. FDC has the same cases. A fake key `fake-key` still works.
+
+### Security headers and 404 page
+
+- The live site sent no CSP, framing, sniffing, referrer or permissions headers, and unknown paths showed Netlify's default 404.
+- `netlify.toml` now sets, for `/*`: a CSP (`default-src 'self'`, scripts from self only, inline styles allowed for Motion, `img-src` with `data:`/`blob:`, `connect-src 'self'`, `frame-ancestors 'none'`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and a Permissions-Policy that allows camera for same origin and disables microphone, geolocation and other unused features.
+- Added `public/404.html` (Boo-themed, no scripts). Netlify serves it with status 404 for unknown paths. No `/* → /index.html` rewrite was added, so probes such as `/.env` still return 404.
+- Not verified against the live deploy; no tests changed. The "Powered by Netlify" badge is handled in project settings.
