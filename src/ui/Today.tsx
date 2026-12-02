@@ -1,15 +1,16 @@
-import { useMemo, useRef } from 'react';
+import { lazy, Suspense, useMemo, useRef } from 'react';
 import { appetiteHint, cycleDay, cycleStats } from '../domain/cycle';
 import { eatenForDay, gap as gapOf, ghostState } from '../domain/ghost';
 import { display, fogLevel, scale } from '../domain/interval';
 import { mealProtein, toDayLogs } from '../domain/model';
 import type { AppetiteHint } from '../domain/suggest';
 import { suggestFromCurated } from '../data/curated';
-import { SAMPLE_MEALS } from '../demo/samples';
 import { BooSays } from './parts/Boo';
 import { EmptyState } from './parts/States';
 import { STATE_LABEL } from './copy';
 import { useApp } from './store';
+
+const DemoSamples = lazy(() => import('./parts/DemoSamples'));
 
 const HINT_NOTE: Record<AppetiteHint, string | null> = {
   NORMAL: null,
@@ -91,16 +92,9 @@ export function Today() {
         </button>
       </div>
       {demo && (
-        <div className="mt-3">
-          <p className="muted m-0">Demo sample meals (no photo is sent anywhere):</p>
-          <div className="mt-2 flex flex-col gap-2">
-            {SAMPLE_MEALS.map((m) => (
-              <button key={m.id} className="btn" onClick={() => void startSample(m.id)}>
-                Sample: {m.name}
-              </button>
-            ))}
-          </div>
-        </div>
+        <Suspense fallback={null}>
+          <DemoSamples onPick={(id) => void startSample(id)} />
+        </Suspense>
       )}
     </section>
   );
@@ -190,9 +184,21 @@ export function Today() {
         <h2 className="h2" id="meter-title">
           Ghost meter: <span data-testid="state-label">{STATE_LABEL[state]}</span>
         </h2>
-        <div className="meter" aria-hidden="true">
-          <span style={{ width: pct(eaten.hi), background: 'var(--color-muted)', opacity: 0.55 }} />
-          <span style={{ width: pct(eaten.lo), background: 'var(--color-accent)' }} />
+        <div className="meter-wrap" data-state={state} aria-hidden="true">
+          <div className="meter">
+            <span className="meter-hi" style={{ width: pct(eaten.hi) }} />
+            <span className="meter-lo" style={{ width: pct(eaten.lo) }} />
+          </div>
+          <p className="meter-legend muted">
+            <span>
+              <i className="k-lo" />
+              Low estimate
+            </span>
+            <span>
+              <i className="k-hi" />
+              Possible range
+            </span>
+          </p>
         </div>
         <p className="mb-0" data-testid="eaten">
           Eaten so far: {display(eaten)} of {target} g

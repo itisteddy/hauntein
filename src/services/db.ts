@@ -1,4 +1,5 @@
-import Dexie, { type EntityTable } from 'dexie';
+import type Dexie from 'dexie';
+import type { EntityTable } from 'dexie';
 import { z } from 'zod';
 import type { Checkin } from '../domain/cycle';
 import type { LoggedMeal, Settings } from '../domain/model';
@@ -132,7 +133,9 @@ interface HauntDb extends Dexie {
 
 /** IndexedDB storage. Opens the database; rejects when IndexedDB is unavailable. */
 export async function createDexieStorage(name = 'hauntein'): Promise<Storage> {
-  const db = new Dexie(name) as HauntDb;
+  // Loaded on demand: Demo Mode and the first paint do not need IndexedDB.
+  const { default: DexieCtor } = await import('dexie');
+  const db = new DexieCtor(name) as HauntDb;
   db.version(1).stores({ settings: 'id', meals: 'id, localDate, at', checkins: 'localDate' });
   await db.open();
   return {

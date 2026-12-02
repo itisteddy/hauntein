@@ -28,17 +28,17 @@ Depends on `nutrition-engine` and, for live photos, `meal-vision-pipeline`. Demo
   - [x] 3.5 Demo Mode: `?demo=1` and "Try demo", 3 sample meals, 14 days of seeded logs, Demo badge, discard on exit, no vision/FDC network calls.
     - _Requirements: 10.1–10.4_
 
-- [ ] 4. Quality pass
+- [x] 4. Quality pass
   - [x] 4.1 Playwright e2e at 390×844 for the core journeys, axe-core (zero serious violations), and keyboard-only checks.
     - _Requirements: 11.1–11.3, 10.1_
-  - [ ] 4.2 Run the `claims-auditor` subagent over `src/ui/**` and the README, and fix any findings.
+  - [x] 4.2 Run the `claims-auditor` subagent over `src/ui/**` and the README, and fix any findings.
     - _Requirements: 1.2, 6/7 UI.3_
-  - [ ] 4.3 Run the `haunt-designer` subagent with Playwright screenshots, and apply polish limited to tokens and motion rules.
+  - [x] 4.3 Run the `haunt-designer` subagent with Playwright screenshots, and apply polish limited to tokens and motion rules.
     - _Requirements: 11.1–11.6_
   - [ ]* 4.4 Lighthouse PWA and performance pass (target ≥ 90 on mobile).
 
-- [ ] 5. Deploy and docs
+- [x] 5. Deploy and docs
   - [ ] 5.1 Deploy to Netlify through the Netlify Kiro power when accounts and env vars are available. Smoke-test `?demo=1`. Track production deploys.
     - _Requirements: 10.1_
-  - [ ] 5.2 Update the README (Judges' TL;DR, live and demo links, screenshots, run steps, How Kiro built this, disclaimer, USDA credit).
+  - [x] 5.2 Update the README (Judges' TL;DR, live and demo links, screenshots, run steps, How Kiro built this, disclaimer, USDA credit).
     - _Requirements: 6/7 UI.8_

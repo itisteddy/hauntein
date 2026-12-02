@@ -3,8 +3,6 @@ import type { Checkin, Hunger } from '../domain/cycle';
 import type { FoodItem, LoggedMeal, Settings } from '../domain/model';
 import type { CuratedFood } from '../domain/suggest';
 import type { PortionChoice } from '../domain/tighten';
-import { SAMPLE_MEALS } from '../demo/samples';
-import { buildDemoData } from '../demo/seed';
 import { localDateOf } from '../services/clock';
 import {
   createMemoryStorage,
@@ -162,6 +160,7 @@ export const useApp = create<AppState>((set, get) => {
         const today = localDateOf();
         if (isDemoMode()) {
           storage = createMemoryStorage();
+          const { buildDemoData } = await import('../demo/seed');
           const seed = buildDemoData(today);
           await storage.putSettings(seed.settings);
           for (const m of seed.meals) await storage.putMeal(m);
@@ -266,6 +265,7 @@ export const useApp = create<AppState>((set, get) => {
     },
 
     async startSample(id) {
+      const { SAMPLE_MEALS } = await import('../demo/samples');
       const sample = SAMPLE_MEALS.find((m) => m.id === id);
       if (sample) await openCandidates(sample.items, false);
     },

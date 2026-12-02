@@ -1,8 +1,9 @@
-import { useId } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { useReducedMotion } from 'motion/react';
+import * as m from 'motion/react-m';
 import type { GhostState } from '../../domain/ghost';
 import { tokens } from '../tokens';
 import { STATE_LABEL } from '../copy';
+import { fogLook } from '../fog';
 
 interface BooProps {
   state: GhostState;
@@ -17,11 +18,16 @@ interface BooProps {
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, Number.isFinite(n) ? n : 0));
 
+const SPARKS = [
+  { x: '-34%', delay: 0 },
+  { x: '30%', delay: 0.15 },
+  { x: '-8%', delay: 0.3 },
+];
+
 /** Boo, the guiding ghost. Animated unless the system asks for reduced motion. */
 export function Boo({ state, fog = 0, gapFraction = 1, size = 96, label }: BooProps) {
   const reduced = useReducedMotion() ?? false;
-  const fogId = `fog-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
-  const fogAmount = clamp01(fog);
+  const look = fogLook(fog);
   const opacity = state === 'BANISHED' ? 0.5 : 0.55 + 0.45 * clamp01(gapFraction);
   const name = label ?? `Boo the ghost is ${STATE_LABEL[state].toLowerCase()}`;
 
@@ -36,12 +42,33 @@ export function Boo({ state, fog = 0, gapFraction = 1, size = 96, label }: BooPr
 
   return (
     <div
-      className="inline-flex flex-col items-center"
+      className="boo relative inline-flex flex-col items-center"
       data-testid="boo"
       data-state={state}
       data-motion={reduced ? 'reduced' : 'full'}
+      data-fog={clamp01(fog).toFixed(2)}
     >
-      <motion.div {...motionProps}>
+      <div
+        className="boo-fog"
+        data-testid="boo-fog"
+        aria-hidden="true"
+        style={{ opacity: look.opacity, transform: `scale(${look.scale})` }}
+      />
+      {state === 'BANISHED' && (
+        <span className={reduced ? 'boo-glow static' : 'boo-glow'} aria-hidden="true" />
+      )}
+      {state === 'BANISHED' &&
+        !reduced &&
+        SPARKS.map((sp, i) => (
+          <span
+            key={i}
+            className="boo-spark"
+            data-testid="boo-spark"
+            aria-hidden="true"
+            style={{ left: `calc(50% + ${sp.x})`, animationDelay: `${sp.delay}s` }}
+          />
+        ))}
+      <m.div className="relative" {...motionProps}>
         <svg
           role="img"
           aria-label={name}
@@ -50,11 +77,6 @@ export function Boo({ state, fog = 0, gapFraction = 1, size = 96, label }: BooPr
           viewBox="0 0 120 140"
           style={{ opacity }}
         >
-          <defs>
-            <filter id={fogId} x="-20%" y="-20%" width="140%" height="140%">
-              <feGaussianBlur stdDeviation="6" />
-            </filter>
-          </defs>
           <path
             d="M20 128V60a40 40 0 0 1 80 0v68l-13-10-14 10-13-10-13 10-14-10z"
             fill={tokens.ink}
@@ -82,18 +104,8 @@ export function Boo({ state, fog = 0, gapFraction = 1, size = 96, label }: BooPr
           ) : (
             <ellipse cx="60" cy="88" rx="6" ry="8" fill={tokens.base} />
           )}
-          <ellipse
-            data-testid={fogId}
-            cx="60"
-            cy="104"
-            rx="52"
-            ry="26"
-            fill={tokens.line}
-            opacity={fogAmount * 0.85}
-            filter={`url(#${fogId})`}
-          />
         </svg>
-      </motion.div>
+      </m.div>
       {reduced && state === 'BANISHED' && (
         <span className="badge" data-testid="boo-badge" aria-hidden="true">
           Banished

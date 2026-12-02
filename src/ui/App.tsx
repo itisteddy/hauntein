@@ -1,13 +1,15 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { PRIVATE_MODE_BANNER } from '../services/db';
-import { About } from './About';
-import { GhostWeek } from './GhostWeek';
 import { Onboarding } from './Onboarding';
-import { Review } from './Review';
-import { Settings } from './Settings';
 import { Today } from './Today';
 import { Boo } from './parts/Boo';
 import { useApp, type Screen } from './store';
+
+// Screens that are not the first paint load on demand.
+const About = lazy(() => import('./About').then((m) => ({ default: m.About })));
+const GhostWeek = lazy(() => import('./GhostWeek').then((m) => ({ default: m.GhostWeek })));
+const Review = lazy(() => import('./Review').then((m) => ({ default: m.Review })));
+const Settings = lazy(() => import('./Settings').then((m) => ({ default: m.Settings })));
 
 const TABS: { id: Screen; label: string }[] = [
   { id: 'today', label: 'Today' },
@@ -59,10 +61,18 @@ export function App() {
           </p>
         )}
         {screen === 'today' && <Today />}
-        {screen === 'week' && <GhostWeek />}
-        {screen === 'settings' && <Settings />}
-        {screen === 'about' && <About />}
-        {screen === 'review' && <Review />}
+        <Suspense
+          fallback={
+            <p className="muted" role="status">
+              Boo is fetching this page…
+            </p>
+          }
+        >
+          {screen === 'week' && <GhostWeek />}
+          {screen === 'settings' && <Settings />}
+          {screen === 'about' && <About />}
+          {screen === 'review' && <Review />}
+        </Suspense>
       </main>
       <nav className="tabbar" aria-label="Main">
         <ul>

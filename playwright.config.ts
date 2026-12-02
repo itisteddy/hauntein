@@ -13,7 +13,7 @@ export default defineConfig({
     { name: 'mobile', use: { browserName: 'chromium', viewport: { width: 390, height: 844 } } },
   ],
   webServer: {
-    command: 'npm run build && npx vite preview --port 4173 --strictPort',
+    command: 'npm run build && npx vite preview --port 4173 --strictPort --bypass-lock',
     url: 'http://localhost:4173',
     reuseExistingServer: false,
     timeout: 180_000,

@@ -67,6 +67,19 @@ Notes:
 - A keyboard-onboarding test tried to Tab to the "120 g" radio. Native radio groups are one tab stop, so the test now Tabs to the group and uses arrow keys. This was a test error, not an app bug.
 - axe found no serious or critical violations on any screen on the first run. The token set (`muted` `#B9B3CC`, `line` `#8F89A6`) was chosen against the contrast test before the UI was built.
 
-### Not done
+### Not done at that point
 
-- ghost-ui 4.2 (claims-auditor), 4.3 (haunt-designer), 4.4 (Lighthouse) and 5.x (deploy, README) are still open. The build prints a chunk-size warning (one JS bundle over 500 kB).
+- ghost-ui 4.2, 4.3, 4.4 and 5.x were open (see the next section).
+
+## ghost-ui 4.2, 4.3, 5.2 and user-testing fixes
+
+Input: screenshot review plus a Lighthouse mobile run (performance 93, accessibility 100, best practices 96, SEO 82).
+
+- **Ghost Week ring**: the old arcs used round caps, uneven stroke widths and dash patterns, which produced the cluster of white dashes. `src/ui/ring.ts` now computes seven arcs with equal sweep (360/7 − 6°) and equal gaps; strokes are solid with butt caps and colours come from CSS tokens. A pointer marks today. The `aria-label` text and the list remain. Checks: `tests/unit/ring.test.ts` (count, equal sweep and gaps, no overlap) and `tests/e2e/polish.spec.ts` (equal `getTotalLength`, one today arc and marker, no dash arrays, token colours).
+- **Bottom nav**: `.screen` bottom padding is now `5.5rem + env(safe-area-inset-bottom)`, the tab bar adds the same inset, and the viewport meta has `viewport-fit=cover`. e2e scrolls to the bottom of Today, Review, Ghost Week and Settings and checks `elementFromPoint` at the last control's centre and that the last content block ends above the nav, at 390×844 and 1280×800. I did not confirm that this test fails against the old 6rem padding, so it may not have caught the original problem.
+- **Head and assets**: `public/favicon.svg`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` (PNGs rendered from the SVG with Playwright's Chromium), `manifest.webmanifest`, `robots.txt`; description and theme-color meta tags. e2e requests each linked asset and expects 200; the existing console-error guard covers the old `/favicon.ico` 404.
+- **Performance**: Review, Ghost Week, Settings, About, the demo samples and the demo seed load on demand. Dexie is imported on first storage open. `motion` uses `LazyMotion` with `m` components and loads `domAnimation` as a separate chunk. Fonts import only the `latin` subsets (`font-display: swap` was already set by the package). Main chunk went from 609.8 kB to 394.0 kB, and the build prints no 500 kB warning. I did not re-run Lighthouse, so the TBT, unused-JS, render-blocking and CLS numbers are not re-measured. No font preload was added.
+- **Haunted polish (4.3)**: done by hand against the haunted-ui steering, not by running the haunt-designer subagent. Fog is now a CSS cloud behind Boo whose opacity (0 to 0.8) and scale follow `fogLevel` (`src/ui/fog.ts`, unit-tested). The meter has tick marks, a glowing low-estimate bar, a striped possible-range bar and a legend. Banished adds a one-shot glow and three sparkles (about 1.6 s, no flashing); with `prefers-reduced-motion` there are no sparkles and the static badge shows. The tokens and the contrast test are unchanged. I viewed the mobile screenshots of the ring and the fog; the fog is subtle at moderate uncertainty.
+- **Claims audit (4.2)**: the claims-auditor subagent read `src/ui/**` and `README.md`. No findings in `src/ui`. Two low findings in the README (disclaimer lacked "talk to your care team"; "need a trustworthy protein picture" wording) were fixed. It also noted that Demo Mode skips the first-launch disclaimer screen because settings are seeded; this was left as is, and the disclaimer is on About. It did not read strings outside `src/ui` (service error messages, `PRIVATE_MODE_BANNER`, sample names).
+- **README (5.2)**: status, setup, environment, feature status and a factual "How Kiro built this" section replace the scaffold text. The live URL stays `[FILL AFTER DEPLOY]`. Screenshots are not added.
+- **Tooling**: `playwright.config.ts` now starts `vite preview` with `--bypass-lock`, because another preview process for this project was already running on port 4174 and blocked the test server.

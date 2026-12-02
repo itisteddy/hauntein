@@ -6,7 +6,10 @@ import { addDays } from '../services/clock';
 import { BooSays } from './parts/Boo';
 import { EmptyState } from './parts/States';
 import { STATE_LABEL, WEEKDAYS } from './copy';
+import { pointOnRing, ringSegments, RING_RADIUS } from './ring';
 import { useApp } from './store';
+
+const RING = ringSegments();
 
 type SegState = GhostState | 'NONE' | 'UPCOMING';
 
@@ -22,26 +25,6 @@ const SEG_LABEL: Record<SegState, string> = {
   ...STATE_LABEL,
   NONE: 'Nothing logged',
   UPCOMING: 'Still to come',
-};
-
-const CX = 100;
-const R = 78;
-
-function arc(i: number): string {
-  const step = 360 / 7;
-  const pt = (deg: number) => {
-    const a = ((deg - 90) * Math.PI) / 180;
-    return `${(CX + R * Math.cos(a)).toFixed(2)} ${(CX + R * Math.sin(a)).toFixed(2)}`;
-  };
-  return `M ${pt(i * step + 4)} A ${R} ${R} 0 0 1 ${pt((i + 1) * step - 4)}`;
-}
-
-const STROKE: Record<SegState, { color: string; dash?: string }> = {
-  BANISHED: { color: 'var(--color-accent)' },
-  LINGERING: { color: 'var(--color-pumpkin)' },
-  HAUNTING: { color: 'var(--color-ink)', dash: '2 9' },
-  NONE: { color: 'var(--color-line)', dash: '1 6' },
-  UPCOMING: { color: 'var(--color-line)' },
 };
 
 const HUNGER: { id: Hunger; label: string }[] = [
@@ -134,7 +117,9 @@ export function GhostWeek() {
           <svg
             role="img"
             aria-label={ringLabel}
+            aria-describedby="week-list"
             viewBox="0 0 200 200"
+            focusable="false"
             width="220"
             height="220"
             data-testid={weekly ? 'ring' : 'calendar-ring'}
@@ -142,17 +127,29 @@ export function GhostWeek() {
             {segments.map((s, i) => (
               <path
                 key={s.date}
-                d={arc(i)}
-                fill="none"
-                strokeWidth={s.isToday ? 20 : 14}
-                strokeLinecap="round"
-                stroke={STROKE[s.state].color}
-                strokeDasharray={STROKE[s.state].dash}
+                d={RING[i].d}
+                className="ring-seg"
                 data-testid="ring-segment"
                 data-state={s.state}
                 data-today={s.isToday}
+                data-sweep={RING[i].sweepDeg.toFixed(3)}
               />
             ))}
+            {segments.map((s, i) => {
+              if (!s.isToday) return null;
+              // A small pointer outside the ring, aimed at today's arc.
+              const tip = pointOnRing(RING[i].midDeg, RING_RADIUS + 12);
+              const l = pointOnRing(RING[i].midDeg - 4, RING_RADIUS + 22);
+              const r = pointOnRing(RING[i].midDeg + 4, RING_RADIUS + 22);
+              return (
+                <polygon
+                  key="today"
+                  className="ring-today"
+                  data-testid="ring-today"
+                  points={`${tip.x},${tip.y} ${l.x},${l.y} ${r.x},${r.y}`}
+                />
+              );
+            })}
             <text
               x="100"
               y="96"
@@ -168,7 +165,7 @@ export function GhostWeek() {
             </text>
           </svg>
         </div>
-        <ol className="m-0 list-none p-0" data-testid="week-list">
+        <ol className="m-0 list-none p-0" id="week-list" data-testid="week-list">
           {segments.map((s) => (
             <li key={s.date} className="flex justify-between gap-2 py-1">
               <span>
