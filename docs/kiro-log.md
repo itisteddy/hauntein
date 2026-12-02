@@ -108,3 +108,8 @@ All application code, tests and spec checkbox updates were written by Kiro CLI 3
 - **Hooks:** `.kiro/hooks/*.json` were present. Headless sessions don't show whether IDE file-save hooks ran, so no hook run counts are claimed here.
 - **Not done:** the Kiro IDE Correctness pass, installing the power in the IDE, and the nutrition-verifier run with a live FDC key.
 - **Credits:** no credit or usage-limit message appeared in any of the five runs.
+
+### Favicon fix
+
+- Netlify served its own logo for `/favicon.ico` because the origin had none. Added `public/favicon.ico` (16/32/48 px, downscaled from `icon-512.png`) and a `<link rel="icon" href="/favicon.ico" sizes="48x48">` in `index.html`, keeping the SVG icon link.
+- `tests/e2e/polish.spec.ts` now asserts `/favicon.ico` returns 200 with an `image/x-icon`, `image/vnd.microsoft.icon` or `image/png` content type, replacing the old "not an image" assertion.

@@ -137,9 +137,14 @@ test.describe('head metadata and assets', () => {
       'link[rel="apple-touch-icon"]',
       'link[rel="manifest"]',
     ]) {
-      const href = await page.locator(sel).getAttribute('href');
-      expect(href, sel).toBeTruthy();
-      expect((await request.get(href!)).status(), href!).toBe(200);
+      const hrefs = await page
+        .locator(sel)
+        .evaluateAll((els) => els.map((e) => e.getAttribute('href')));
+      expect(hrefs.length, sel).toBeGreaterThan(0);
+      for (const href of hrefs) {
+        expect(href, sel).toBeTruthy();
+        expect((await request.get(href!)).status(), href!).toBe(200);
+      }
     }
     const manifest = await (await request.get('/manifest.webmanifest')).json();
     expect(manifest.name).toBe('Hauntein');
@@ -148,8 +153,10 @@ test.describe('head metadata and assets', () => {
     for (const icon of manifest.icons) expect((await request.get(icon.src)).status()).toBe(200);
     const robots = await (await request.get('/robots.txt')).text();
     expect(robots).toMatch(/User-agent: \*\s+Allow: \//);
-    expect((await request.get('/favicon.ico')).headers()['content-type'] ?? '').not.toContain(
-      'image/',
+    const ico = await request.get('/favicon.ico');
+    expect(ico.status()).toBe(200);
+    expect(ico.headers()['content-type'] ?? '').toMatch(
+      /^image\/(x-icon|vnd\.microsoft\.icon|png)/,
     );
   });
 });
