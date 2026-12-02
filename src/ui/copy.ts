@@ -4,6 +4,9 @@ import type { FoodTag } from '../domain/suggest';
 export const DISCLAIMER =
   'Hauntein is for food logging and education. It does not give medical or dosing advice. Please talk to your care team about your protein needs and your medication.';
 
+export const DEMO_DISCLAIMER =
+  'Demo Mode. Hauntein is for food logging and education. It does not give medical or dosing advice. Talk to your care team about your protein needs and your medication.';
+
 export const USDA_CREDIT =
   'U.S. Department of Agriculture, Agricultural Research Service. FoodData Central.';
 

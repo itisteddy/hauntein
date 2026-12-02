@@ -8,7 +8,7 @@ test.describe('demo mode', () => {
     await page.goto('/?demo=1');
     await expect(page.getByTestId('demo-badge')).toHaveText('Demo');
     await expect(page.getByRole('heading', { name: 'Today', level: 1 })).toBeVisible();
-    await expect(page.getByTestId('state-label')).toHaveText('Haunting');
+    await expect(page.getByTestId('state-label')).toHaveText('Lingering');
     await checkScreen(page, testInfo, 'demo', '1-today');
 
     await openTab(page, 'Ghost Week');
@@ -18,12 +18,33 @@ test.describe('demo mode', () => {
     expect(guard.apiRequests).toEqual([]);
   });
 
+  test('a compact disclaimer banner shows on first demo load, can be dismissed, and does not block', async ({
+    page,
+  }, testInfo) => {
+    await page.goto('/?demo=1');
+    const banner = page.getByTestId('demo-disclaimer');
+    await expect(banner).toBeVisible();
+    await expect(banner).toContainText('food logging and education');
+    await expect(banner).toContainText('does not give medical or dosing advice');
+    await expect(banner).toContainText('care team');
+    // The demo stays usable while the banner is up.
+    await expect(page.getByTestId('state-label')).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Sample: / })).toHaveCount(3);
+    await checkScreen(page, testInfo, 'demo', '0-disclaimer-banner');
+    await page.getByRole('button', { name: 'Dismiss demo disclaimer' }).click();
+    await expect(banner).toHaveCount(0);
+    await openTab(page, 'Settings');
+    await openTab(page, 'Today');
+    await expect(banner).toHaveCount(0);
+  });
+
   test('"Try demo" on the first screen opens Demo Mode', async ({ page, guard }, testInfo) => {
     await page.goto('/');
     await page.getByRole('button', { name: 'Try demo' }).click();
     await expect(page).toHaveURL(/demo=1/);
     await expect(page.getByTestId('demo-badge')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Today', level: 1 })).toBeVisible();
+    await expect(page.getByTestId('demo-disclaimer')).toBeVisible();
     await checkScreen(page, testInfo, 'demo', '2-try-demo');
     expect(guard.apiRequests).toEqual([]);
   });

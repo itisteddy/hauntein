@@ -8,11 +8,11 @@ test.describe('ghost week', () => {
     await openTab(page, 'Ghost Week');
     const segs = page.getByTestId('ring-segment');
     await expect(segs).toHaveCount(7);
-    // Demo seed: today is cycle day 3; days 1-2 are logged, day 3 not yet, days 4-7 are ahead.
+    // Demo seed: today is cycle day 3; days 1-2 are logged, day 3 has the two seeded meals (Lingering), days 4-7 are ahead.
     expect(await segs.evaluateAll((els) => els.map((e) => e.getAttribute('data-state')))).toEqual([
       'HAUNTING',
       'BANISHED',
-      'NONE',
+      'LINGERING',
       'UPCOMING',
       'UPCOMING',
       'UPCOMING',

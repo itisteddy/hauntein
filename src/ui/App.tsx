@@ -1,5 +1,6 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { PRIVATE_MODE_BANNER } from '../services/db';
+import { DEMO_DISCLAIMER } from './copy';
 import { Onboarding } from './Onboarding';
 import { Today } from './Today';
 import { Boo } from './parts/Boo';
@@ -11,6 +12,16 @@ const GhostWeek = lazy(() => import('./GhostWeek').then((m) => ({ default: m.Gho
 const Review = lazy(() => import('./Review').then((m) => ({ default: m.Review })));
 const Settings = lazy(() => import('./Settings').then((m) => ({ default: m.Settings })));
 
+const DEMO_NOTICE_KEY = 'hauntein-demo-notice-dismissed';
+
+function noticeWasDismissed(): boolean {
+  try {
+    return sessionStorage.getItem(DEMO_NOTICE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
 const TABS: { id: Screen; label: string }[] = [
   { id: 'today', label: 'Today' },
   { id: 'week', label: 'Ghost Week' },
@@ -20,6 +31,16 @@ const TABS: { id: Screen; label: string }[] = [
 export function App() {
   const { ready, settings, demo, memoryFallback, screen } = useApp();
   const go = useApp((s) => s.go);
+
+  const [noticeDismissed, setNoticeDismissed] = useState(noticeWasDismissed);
+  const dismissNotice = () => {
+    setNoticeDismissed(true);
+    try {
+      sessionStorage.setItem(DEMO_NOTICE_KEY, '1');
+    } catch {
+      // Storage can be blocked; the banner then returns on reload, which is harmless.
+    }
+  };
 
   useEffect(() => {
     void useApp.getState().init();
@@ -55,6 +76,14 @@ export function App() {
             </span>
           )}
         </div>
+        {demo && !noticeDismissed && (
+          <div className="notice flex items-start gap-3" data-testid="demo-disclaimer">
+            <p className="m-0">{DEMO_DISCLAIMER}</p>
+            <button className="btn" aria-label="Dismiss demo disclaimer" onClick={dismissNotice}>
+              Dismiss
+            </button>
+          </div>
+        )}
         {memoryFallback && (
           <p className="notice" role="status" data-testid="memory-banner">
             {PRIVATE_MODE_BANNER}

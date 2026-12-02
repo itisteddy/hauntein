@@ -183,7 +183,7 @@ test.describe('Boo fog and the Banished payoff', () => {
       await page.goto('/?demo=1');
       await openTab(page, 'Settings');
       await page.getByRole('radio', { name: 'Custom grams' }).check();
-      await page.getByLabel('Custom target (g per day)').fill('40');
+      await page.getByLabel('Custom target (g per day)').fill('60');
       await page.getByRole('button', { name: 'Save target' }).click();
       await openTab(page, 'Today');
       await page

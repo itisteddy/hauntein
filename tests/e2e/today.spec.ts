@@ -1,10 +1,46 @@
-import { checkScreen, expect, onboard, openTab, test } from './support';
+import { checkScreen, expect, onboard, openTab, rangeOf, test } from './support';
 
 test.describe('today: ghost meter and suggestions', () => {
-  test('meter, gap and a suggestion card; accepting logs a meal and moves the ghost', async ({
+  test('truly empty Today (outside demo): Haunting, no fog, full gap, nothing logged', async ({
+    page,
+  }) => {
+    await onboard(page, { target: '100 g' });
+    await expect(page.getByTestId('state-label')).toHaveText('Haunting');
+    await expect(page.getByTestId('eaten')).toContainText('Eaten so far: 0 g of 100 g');
+    await expect(page.getByTestId('to-go')).toHaveText('100 g to go');
+    await expect(page.getByTestId('boo-fog').first()).toHaveCSS('opacity', '0');
+    await expect(
+      page.getByText('Nothing logged yet today. Snap a meal, or try one of my ideas below.'),
+    ).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Logged today' })).toHaveCount(0);
+  });
+
+  test('Demo Mode opens Lingering with a visible range, fog and a range to go', async ({
     page,
   }, testInfo) => {
     await page.goto('/?demo=1');
+    await expect(page.getByTestId('state-label')).toHaveText('Lingering');
+    await expect(page.getByTestId('boo').first()).toHaveAttribute('data-state', 'LINGERING');
+    await expect(page.getByRole('region', { name: 'Logged today' })).toBeVisible();
+    const [lo, hi] = await rangeOf(page.getByTestId('eaten'));
+    expect(lo).toBeGreaterThan(0);
+    expect(hi).toBeGreaterThan(lo);
+    await expect(page.getByTestId('to-go')).toHaveText(/^\d+–\d+ g to go$/);
+    await expect(page.getByTestId('boo').first()).not.toHaveAttribute('data-fog', '0.00');
+    const opacity = Number(
+      await page
+        .getByTestId('boo-fog')
+        .first()
+        .evaluate((e) => getComputedStyle(e).opacity),
+    );
+    expect(opacity).toBeGreaterThan(0);
+    await checkScreen(page, testInfo, 'today', '0-demo-lingering');
+  });
+
+  test('meter, gap and a suggestion card; accepting logs a meal and moves the ghost', async ({
+    page,
+  }, testInfo) => {
+    await onboard(page, { target: '100 g' });
     await expect(page.getByTestId('state-label')).toHaveText('Haunting');
     await expect(page.getByTestId('to-go')).toHaveText('100 g to go');
     await expect(page.getByTestId('boo').first()).toHaveAttribute('data-state', 'HAUNTING');
@@ -29,9 +65,9 @@ test.describe('today: ghost meter and suggestions', () => {
     await page.goto('/?demo=1');
     await openTab(page, 'Settings');
     await page.getByRole('radio', { name: 'Custom grams' }).check();
-    await page.getByLabel('Custom target (g per day)').fill('40');
+    await page.getByLabel('Custom target (g per day)').fill('60');
     await page.getByRole('button', { name: 'Save target' }).click();
-    await expect(page.getByTestId('current-target')).toHaveText('Current target: 40 g.');
+    await expect(page.getByTestId('current-target')).toHaveText('Current target: 60 g.');
     await openTab(page, 'Today');
     await page.getByTestId('suggestion').getByRole('button', { name: 'Add this to today' }).click();
     await expect(page.getByTestId('state-label')).toHaveText('Banished');
@@ -49,7 +85,7 @@ test.describe('today: ghost meter and suggestions', () => {
     await page.goto('/?demo=1');
     await openTab(page, 'Settings');
     await page.getByRole('radio', { name: 'Custom grams' }).check();
-    await page.getByLabel('Custom target (g per day)').fill('40');
+    await page.getByLabel('Custom target (g per day)').fill('60');
     await page.getByRole('button', { name: 'Save target' }).click();
     await openTab(page, 'Today');
     await page.getByTestId('suggestion').getByRole('button', { name: 'Add this to today' }).click();
@@ -70,10 +106,11 @@ test.describe('today: ghost meter and suggestions', () => {
 
   test('a removed meal moves the meter back', async ({ page }) => {
     await page.goto('/?demo=1');
+    const before = await page.getByTestId('eaten').innerText();
     await page.getByRole('button', { name: /^Sample: Chicken/ }).click();
     await page.getByRole('button', { name: 'Log this meal' }).click();
-    await expect(page.getByTestId('to-go')).not.toHaveText('100 g to go');
-    await page.getByRole('button', { name: /^Remove meal/ }).click();
-    await expect(page.getByTestId('to-go')).toHaveText('100 g to go');
+    await expect(page.getByTestId('eaten')).not.toHaveText(before);
+    await page.getByRole('button', { name: /^Remove meal: Roasted chicken breast/ }).click();
+    await expect(page.getByTestId('eaten')).toHaveText(before);
   });
 });

@@ -3,10 +3,66 @@ import { weekdayOf } from '../domain/cycle';
 import type { LocalDate } from '../domain/ghost';
 import type { LoggedMeal, Settings } from '../domain/model';
 import { addDays } from '../services/clock';
+import { curatedSearch } from '../services/match';
+import { SAMPLE_MEALS } from './samples';
 
 /** Whole-day protein for the 14 seeded days, most recent first (grams, fixture values). */
 const DAY_GRAMS = [125, 72, 115, 118, 58, 112, 88, 130, 66, 99, 121, 80, 119, 70];
 const CHICKEN_PER_100G = 31.02;
+
+/** Portion of the second seeded meal for today (grams, fixture values). */
+const TODAY_CHICKEN_G = { lo: 100, hi: 160 };
+
+/**
+ * Two meals for today so Demo Mode opens in a Lingering state with a visible range and fog:
+ * the yogurt, egg and tuna sample, plus a roasted chicken portion. Protein per 100 g comes from
+ * the bundled USDA-derived list, as it does when the same sample is logged by hand.
+ */
+function todaysMeals(today: LocalDate): LoggedMeal[] {
+  const plate = SAMPLE_MEALS[0];
+  const plateItems = plate.items.flatMap((c, i) => {
+    const m = curatedSearch(c.label)[0];
+    return m
+      ? [
+          {
+            id: `demo-today-1-${i}`,
+            label: c.label,
+            fdcId: m.fdcId,
+            fdcDescription: m.description,
+            proteinPer100g: m.proteinPer100g,
+            portionG: c.portionG,
+            confidence: c.confidence,
+            source: 'vision' as const,
+          },
+        ]
+      : [];
+  });
+  const chicken = curatedSearch('Roasted chicken breast')[0];
+  return [
+    {
+      id: 'demo-today-1',
+      at: `${today}T08:00:00.000Z`,
+      localDate: today,
+      items: plateItems,
+    },
+    {
+      id: 'demo-today-2',
+      at: `${today}T09:00:00.000Z`,
+      localDate: today,
+      items: [
+        {
+          id: 'demo-today-2-0',
+          label: 'Chicken breast',
+          fdcId: chicken.fdcId,
+          fdcDescription: chicken.description,
+          proteinPer100g: chicken.proteinPer100g,
+          portionG: TODAY_CHICKEN_G,
+          source: 'manual' as const,
+        },
+      ],
+    },
+  ];
+}
 
 export interface DemoData {
   settings: Settings;
@@ -14,7 +70,7 @@ export interface DemoData {
   checkins: Checkin[];
 }
 
-/** Settings plus 14 days of logs before `today`, so Ghost Week hit rates are visible at once. */
+/** Settings, 14 days of logs before `today` (Ghost Week hit rates), and two meals for today. */
 export function buildDemoData(today: LocalDate): DemoData {
   // Today is cycle day 3.
   const doseWeekday: Weekday = weekdayOf(addDays(today, -2));
@@ -58,7 +114,7 @@ export function buildDemoData(today: LocalDate): DemoData {
       pauseTracking: false,
       demo: true,
     },
-    meals,
+    meals: [...todaysMeals(today), ...meals],
     checkins,
   };
 }
