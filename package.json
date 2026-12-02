@@ -15,9 +15,11 @@
     "claims-lint": "node scripts/claims-lint.mjs",
     "secret-scan": "node scripts/secret-scan.mjs",
     "check": "npm run claims-lint && npm run secret-scan && npm run typecheck && npm run lint && npm test",
-    "build:mcp": "npm run build -w usda-fdc-mcp"
+    "build:mcp": "npm run build -w usda-fdc-mcp",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@fontsource/atkinson-hyperlegible": "^5.3.0",
     "dexie": "^4.4.7",
     "motion": "^14.14.0",
     "react": "^19.3.1",
@@ -26,6 +28,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.2",
     "@tailwindcss/vite": "^4.3.5",
@@ -35,6 +38,7 @@
     "@vitejs/plugin-react": "^6.3.1",
     "eslint": "^10.16.0",
     "eslint-plugin-react-hooks": "^7.1.1",
+    "fake-indexeddb": "^6.2.8",
     "fast-check": "^4.11.0",
     "globals": "^17.15.0",
     "prettier": "^3.10.1",

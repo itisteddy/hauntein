@@ -51,3 +51,22 @@ Notes:
 - An image-prep unit test used a size figure that fit under 2 MB at the second quality step, so the expected third step never ran. The test arithmetic was corrected (3.2 bytes per pixel), not the code.
 - A `cycleStats` unit test added fourteen extra days by mistake and counted three logged days instead of one. The test setup was fixed.
 - Task 3.1 says to build the list "using the MCP tools". That was not possible without a key, so the list is unverified (see above).
+
+## ghost-ui tasks 1–3 and 4.1, ghost-week tasks 2.1–2.3
+
+- Built the app UI (`src/ui`), storage (`src/services/db.ts`), Demo Mode (`src/demo`) and Ghost Week. Added dependencies: `@fontsource/atkinson-hyperlegible` (self-hosted open-license font), `@axe-core/playwright` and `fake-indexeddb` (dev only; the second runs Property 13 against the Dexie code in Node).
+- Property 13 (`tests/property/storage.prop.test.ts`, 200 runs each on the memory and IndexedDB backends) passed on its first run. No counterexample was found.
+- Deviations from the design doc: `Settings.target`/`targetGrams` are optional so every onboarding field can be skipped (Today then shows a "No target yet" state). `FoodItem.fdcId` can be `null` for curated entries not yet matched to FDC; the review chip says so and shows no source link. Demo "sample meal photos" are three bundled fixtures shown as buttons, not images.
+- Playwright: `desktop` (1280×800) and `mobile` (390×844) projects against `npm run build && npx vite preview`. 58 tests per project, 116 total. Of six full runs, five passed completely. In one run, two desktop Ghost Week tests timed out inside `page.evaluate` and `click` while the machine's load average was about 12 because other Chromium processes were running. The next three runs passed with no change, so this is logged as load-related and not as an app bug. Each test fails on console `error` and `pageerror`, runs axe (WCAG 2.0/2.1/2.2 A and AA tags, zero serious or critical) on every screen it visits, and writes a full-page screenshot to `test-results/screenshots/<project>/<flow>-<step>.png`. A throwaway test with a low-contrast paragraph and an unnamed button confirmed axe reports `color-contrast` and `button-name`.
+- One allowance in the console guard: Chromium logs "Failed to load resource" as a console error when a mocked `/api/*` call returns 4xx/5xx or is aborted. Only tests that call `allowApiFailureLogs()` skip that exact message for an `/api/` URL; any other console error still fails them.
+
+### Bugs the e2e run found
+
+- Settings controls (cadence radios, pause switch) and the hunger check-in updated the store only after the IndexedDB write finished. The controlled input snapped back for a moment and Playwright's `check()` reported "did not change its state". Fixed in `saveSettings` and `setCheckin` by updating the store first and writing after.
+- After that fix, a test that reloaded right after a check-in failed once on mobile, because the write had not finished. The app was left as is, and the test now polls IndexedDB for the row before reloading.
+- A keyboard-onboarding test tried to Tab to the "120 g" radio. Native radio groups are one tab stop, so the test now Tabs to the group and uses arrow keys. This was a test error, not an app bug.
+- axe found no serious or critical violations on any screen on the first run. The token set (`muted` `#B9B3CC`, `line` `#8F89A6`) was chosen against the contrast test before the UI was built.
+
+### Not done
+
+- ghost-ui 4.2 (claims-auditor), 4.3 (haunt-designer), 4.4 (Lighthouse) and 5.x (deploy, README) are still open. The build prints a chunk-size warning (one JS bundle over 500 kB).
