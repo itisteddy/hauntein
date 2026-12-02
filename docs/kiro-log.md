@@ -4,7 +4,7 @@ Facts only. Append hook results, property failures and fixes, surface comparison
 
 ## Surfaces
 
-- [ ] Kiro CLI V3
+- [x] Kiro CLI V3 (kiro-cli 3.8.1, headless `chat --no-interactive --trust-all-tools --trust-workspace`, model auto)
 - [ ] Kiro IDE
 - [ ] Kiro Web
 - [ ] Kiro Crew
@@ -91,3 +91,20 @@ Input: screenshot review plus a Lighthouse mobile run (performance 93, accessibi
 - **Demo disclaimer banner (`App.tsx`, `copy.ts`)**: a compact notice (food logging and education, no medical or dosing advice, talk to your care team) shows at the top of every demo load until dismissed. Dismissal is kept in `sessionStorage` for the tab and nothing is stored in the app database. It does not block the page. e2e: banner text, the demo stays usable (meter and three sample buttons visible), dismiss removes it and it stays gone across tabs; the "Try demo" test expects it too. The first-launch disclaimer screen is unchanged for normal use.
 - **Load time**: dropped the `@fontsource` CSS imports (which also shipped `.woff` fallbacks) in favour of two `@font-face` rules for the Latin 400 and 700 `.woff2` files only, and added a small Vite plugin (`preloadMainFont` in `vite.config.ts`) that injects a `<link rel="preload" as="font">` for the hashed 400 file into the built HTML. Both weights are used (regular text, bold headings), so none was removed. Motion features were already deferred through `LazyMotion` in the previous round. The `.woff` files no longer appear in `dist/`, and the CSS file went from 17.91 kB to 17.75 kB, so the render-blocking CSS barely changed. I did not run Lighthouse this round, so the effect on render-blocking time, unused JS and CLS is not measured. The banner renders in the same pass as the screen and does not cause a layout shift by itself, but that is untested too.
 - **Results**: `npm run check` passes (178 unit tests, 2 added). `npm run build` passes. `npm run test:e2e` passes 138 of 138 (69 per project). One earlier full run had two mobile `states.spec` failures that passed when re-run alone and in the next full run; this was not investigated further and is logged as load-related, as before.
+
+## Run index (orchestration facts, recorded by the operator)
+
+All application code, tests and spec checkbox updates were written by Kiro CLI 3.8.1 (V3 engine, model `auto`) in five headless sessions started from the repo root. The operator wrote the prompts, ran the verification commands again, and made the commits. The operator did not edit app source. Prompts are kept outside the repo in `/workspace/kiroween/kiro-runs/p1.txt` … `p5.txt`.
+
+| # | Prompt scope (vibe/spec instruction) | Commit |
+|---|---|---|
+| 1 | nutrition-engine tasks 1–5 (scaffold, intervals, targets, ghost state, tightening, suggestions, PBT) | c841300 |
+| 2 | meal-vision-pipeline (all), ghost-week task 1, usda-fdc-mcp-power 1.1/1.2/2.1/3.1 (no keys, fixture-based) | b411ce7 |
+| 3 | ghost-ui tasks 1–3, ghost-week UI 2.1/2.2, Playwright e2e (desktop 1280×800 and mobile 390×844) with axe and console-error guards | 86e3d9a |
+| 4 | user-testing fixes from screenshot review and Lighthouse: ring geometry, nav overlap, favicon/manifest, code-splitting, haunted polish, claims audit (4.2), README (5.2) | 54bf4a5 |
+| 5 | demo opens Lingering, demo disclaimer banner, font preload | 49de956 |
+
+- Steering files (`.kiro/steering/*`) and specs were loaded through `--trust-workspace`. Each prompt told Kiro to read the steering first.
+- **Hooks:** `.kiro/hooks/*.json` were present. Headless sessions don't show whether IDE file-save hooks ran, so no hook run counts are claimed here.
+- **Not done:** the Kiro IDE Correctness pass, installing the power in the IDE, and the nutrition-verifier run with a live FDC key.
+- **Credits:** no credit or usage-limit message appeared in any of the five runs.
