@@ -1,0 +1,15 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "role": "model",
+        "parts": [
+          {
+            "text": "{\"items\": [{\"label\": \"Hard-boiled egg\", \"portionG\": {\"lo\": 50, \"hi\": 100}, \"confidence\": 0.7, \"protein\": 13, \"calories\": 155, \"macros\": {\"protein\": 13}}], \"protein\": 99, \"totalCalories\": 500}"
+          }
+        ]
+      },
+      "finishReason": "STOP"
+    }
+  ]
+}

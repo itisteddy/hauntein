@@ -1,0 +1,18 @@
+{
+  "name": "usda-fdc-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Development-time stdio MCP server for USDA FoodData Central lookups.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "usda-fdc-mcp": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  }
+}

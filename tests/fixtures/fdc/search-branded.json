@@ -1,0 +1,30 @@
+{
+  "totalHits": 2,
+  "foods": [
+    {
+      "fdcId": 173424,
+      "description": "Duplicate of a preferred id",
+      "dataType": "Branded",
+      "foodNutrients": [
+        {
+          "nutrientId": 1003,
+          "nutrientNumber": "203",
+          "nutrientName": "Protein",
+          "unitName": "G",
+          "value": 12
+        }
+      ]
+    },
+    {
+      "fdcId": 999002,
+      "description": "Plain skyr, generic branded record",
+      "dataType": "Branded",
+      "foodNutrients": [
+        {
+          "nutrientId": 1003,
+          "value": 11
+        }
+      ]
+    }
+  ]
+}

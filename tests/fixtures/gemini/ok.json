@@ -1,0 +1,15 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "role": "model",
+        "parts": [
+          {
+            "text": "{\"items\": [{\"label\": \"Greek yogurt\", \"portionG\": {\"lo\": 120, \"hi\": 220}, \"confidence\": 0.8}, {\"label\": \"Blueberries\", \"portionG\": {\"lo\": 30, \"hi\": 60}, \"confidence\": 0.6}]}"
+          }
+        ]
+      },
+      "finishReason": "STOP"
+    }
+  ]
+}

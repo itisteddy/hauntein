@@ -73,7 +73,7 @@ interface FdcMatch { fdcId: number; description: string; dataType: string; prote
 | Upstream 5xx/timeout (8 s) | one retry with jitter, then `VISION_UPSTREAM` / equivalent |
 | Rate limit | HTTP 429 + `retryAfter` |
 | FDC no match | empty list; UI offers manual search |
-| Missing env keys | 500 `CONFIG_MISSING` (logged, no key in the body) |
+| Missing env keys | 503 `NOT_CONFIGURED` (logged, no key in the body). The client suggests Demo Mode or manual entry. |
 
 ## Testing Strategy
 

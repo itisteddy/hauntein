@@ -1,0 +1,15 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "role": "model",
+        "parts": [
+          {
+            "text": "Sorry, I cannot help with that."
+          }
+        ]
+      },
+      "finishReason": "STOP"
+    }
+  ]
+}

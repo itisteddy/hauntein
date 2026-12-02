@@ -1,0 +1,32 @@
+[
+  {
+    "id": "egg",
+    "fdcId": 173424,
+    "name": "Egg, hard-boiled",
+    "proteinPer100g": 12.58
+  },
+  {
+    "id": "yogurt-wrong",
+    "fdcId": 170903,
+    "name": "Greek yogurt (deliberately wrong protein)",
+    "proteinPer100g": 15.0
+  },
+  {
+    "id": "yogurt-edge",
+    "fdcId": 170903,
+    "name": "Greek yogurt (within tolerance)",
+    "proteinPer100g": 10.69
+  },
+  {
+    "id": "missing",
+    "fdcId": 999999,
+    "name": "Nonexistent id",
+    "proteinPer100g": 5
+  },
+  {
+    "id": "no-id",
+    "fdcId": null,
+    "name": "Entry with no id",
+    "proteinPer100g": 5
+  }
+]

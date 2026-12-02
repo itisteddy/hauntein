@@ -1,0 +1,450 @@
+[
+  {
+    "id": "egg-boiled",
+    "fdcId": 173424,
+    "dataType": "SR Legacy",
+    "name": "Egg, whole, hard-boiled",
+    "proteinPer100g": 12.58,
+    "kcalPer100g": 155,
+    "portionG": {
+      "lo": 50,
+      "hi": 100
+    },
+    "volumeMl": 80,
+    "drinkable": false,
+    "tags": ["egg"],
+    "verified": false
+  },
+  {
+    "id": "egg-white-raw",
+    "fdcId": null,
+    "dataType": null,
+    "name": "Egg white, raw",
+    "proteinPer100g": 10.9,
+    "kcalPer100g": 52,
+    "portionG": {
+      "lo": 60,
+      "hi": 120
+    },
+    "volumeMl": 100,
+    "drinkable": true,
+    "tags": ["egg"],
+    "verified": false
+  },
+  {
+    "id": "greek-yogurt-nonfat",
+    "fdcId": 170903,
+    "dataType": "SR Legacy",
+    "name": "Greek yogurt, plain, nonfat",
+    "proteinPer100g": 10.19,
+    "kcalPer100g": 59,
+    "portionG": {
+      "lo": 150,
+      "hi": 250
+    },
+    "volumeMl": 170,
+    "drinkable": false,
+    "tags": ["dairy"],
+    "verified": false
+  },
+  {
+    "id": "greek-yogurt-whole",
+    "fdcId": null,
+    "dataType": null,
+    "name": "Greek yogurt, plain, whole milk",
+    "proteinPer100g": 9.0,
+    "kcalPer100g": 97,
+    "portionG": {
+      "lo": 150,
+      "hi": 250
+    },
+    "volumeMl": 170,
+    "drinkable": false,
+    "tags": ["dairy"],
+    "verified": false
+  },
+  {
+    "id": "cottage-cheese-lowfat",
+    "fdcId": null,
+    "dataType": null,
+    "name": "Cottage cheese, lowfat 2%",
+    "proteinPer100g": 11.72,
+    "kcalPer100g": 81,
+    "portionG": {
+      "lo": 100,
+      "hi": 200
+    },
+    "volumeMl": 110,
+    "drinkable": false,
+    "tags": ["dairy"],
+    "verified": false
+  },
+  {
+    "id": "ricotta-part-skim",
+    "fdcId": null,
+    "dataType": null,
+    "name": "Ricotta cheese, part skim",
+    "proteinPer100g": 11.39,
+    "kcalPer100g": 138,
+    "portionG": {
+      "lo": 60,
+      "hi": 120
+    },
+    "volumeMl": 70,
+    "drinkable": false,
+    "tags": ["dairy"],
+    "verified": false
+  },
+  {
+    "id": "string-cheese",
+    "fdcId": null,
+    "dataType": null,
+    "name": "Mozzarella, part skim, low moisture (string cheese)",
+    "proteinPer100g": 24.26,
+    "kcalPer100g": 254,
+    "portionG": {
+      "lo": 28,
+      "hi": 56
+    },
+    "volumeMl": 30,
+    "drinkable": false,
+    "tags": ["dairy"],
+    "verified": false
+  },
+  {
+    "id": "cheddar",
+    "fdcId": null,
+    "dataType": null,
+    "name": "Cheddar cheese",
+    "proteinPer100g": 24.9,
+    "kcalPer100g": 403,
+    "portionG": {
+      "lo": 28,
+      "hi": 56
+    },
+    "volumeMl": 25,
+    "drinkable": false,
+    "tags": ["dairy"],
+    "verified": false
+  },
+  {
+    "id": "tuna-canned-water",
+    "fdcId": 175159,
+    "dataType": "SR Legacy",
+    "name": "Tuna, light, canned in water, drained",
+    "proteinPer100g": 25.51,
+    "kcalPer100g": 116,
+    "portionG": {
+      "lo": 60,
+      "hi": 120
+    },
+    "volumeMl": 70,
+    "drinkable": false,
+    "tags": ["fish"],
+    "verified": false
+  },
+  {
+    "id": "salmon-cooked",
+    "fdcId": 175167,
+    "dataType": "SR Legacy",
+    "name": "Salmon, Atlantic, farmed, cooked",
+    "proteinPer100g": 22.1,
+    "kcalPer100g": 206,
+    "portionG": {
+      "lo": 60,
+      "hi": 120
+    },
+    "volumeMl": 70,
+    "drinkable": false,
+    "tags": ["fish"],
+    "verified": false
+  },
+  {
+    "id": "sardines-canned",
+    "fdcId": null,
+    "dataType": null,
+    "name": "Sardines, canned in oil, drained",
+    "proteinPer100g": 24.62,
+    "kcalPer100g": 208,
+    "portionG": {
+      "lo": 50,
+      "hi": 100
+    },
+    "volumeMl": 60,
+    "drinkable": false,
+    "tags": ["fish"],
+    "verified": false
+  },
+  {
+    "id": "shrimp-cooked",
+    "fdcId": null,
+    "dataType": null,
+    "name": "Shrimp, cooked",
+    "proteinPer100g": 24.0,
+    "kcalPer100g": 99,
+    "portionG": {
+      "lo": 50,
+      "hi": 100
+    },
+    "volumeMl": 60,
+    "drinkable": false,
+    "tags": ["fish"],
+    "verified": false
+  },
+  {
+    "id": "cod-cooked",
+    "fdcId": null,
+    "dataType": null,
+    "name": "Cod, Atlantic, cooked",
+    "proteinPer100g": 22.83,
+    "kcalPer100g": 105,
+    "portionG": {
+      "lo": 60,
+      "hi": 120
+    },
+    "volumeMl": 70,
+    "drinkable": false,
+    "tags": ["fish"],
+    "verified": false
+  },
+  {
+    "id": "chicken-breast-roasted",
+    "fdcId": 171477,
+    "dataType": "SR Legacy",
+    "name": "Chicken breast, meat only, roasted",
+    "proteinPer100g": 31.02,
+    "kcalPer100g": 165,
+    "portionG": {
+      "lo": 50,
+      "hi": 100
+    },
+    "volumeMl": 60,
+    "drinkable": false,
+    "tags": ["meat"],
+    "verified": false
+  },
+  {
+    "id": "beef-jerky",
+    "fdcId": null,
+    "dataType": null,
+    "name": "Beef jerky",
+    "proteinPer100g": 33.2,
+    "kcalPer100g": 410,
+    "portionG": {
+      "lo": 20,
+      "hi": 40
+    },
+    "volumeMl": 30,
+    "drinkable": false,
+    "tags": ["meat"],
+    "verified": false
+  },
+  {
+    "id": "tofu-regular",
+    "fdcId": null,
+    "dataType": null,
+    "name": "Tofu, raw, regular",
+    "proteinPer100g": 8.08,
+    "kcalPer100g": 76,
+    "portionG": {
+      "lo": 100,
+      "hi": 200
+    },
+    "volumeMl": 120,
+    "drinkable": false,
+    "tags": ["soy", "plant"],
+    "verified": false
+  },
+  {
+    "id": "tempeh",
+    "fdcId": null,
+    "dataType": null,
+    "name": "Tempeh",
+    "proteinPer100g": 20.29,
+    "kcalPer100g": 192,
+    "portionG": {
+      "lo": 50,
+      "hi": 100
+    },
+    "volumeMl": 60,
+    "drinkable": false,
+    "tags": ["soy", "plant"],
+    "verified": false
+  },
+  {
+    "id": "edamame-prepared",
+    "fdcId": null,
+    "dataType": null,
+    "name": "Edamame, frozen, prepared",
+    "proteinPer100g": 11.91,
+    "kcalPer100g": 121,
+    "portionG": {
+      "lo": 60,
+      "hi": 120
+    },
+    "volumeMl": 90,
+    "drinkable": false,
+    "tags": ["soy", "plant"],
+    "verified": false
+  },
+  {
+    "id": "lentils-cooked",
+    "fdcId": 172421,
+    "dataType": "SR Legacy",
+    "name": "Lentils, boiled",
+    "proteinPer100g": 9.02,
+    "kcalPer100g": 116,
+    "portionG": {
+      "lo": 100,
+      "hi": 200
+    },
+    "volumeMl": 120,
+    "drinkable": false,
+    "tags": ["plant"],
+    "verified": false
+  },
+  {
+    "id": "black-beans-cooked",
+    "fdcId": null,
+    "dataType": null,
+    "name": "Black beans, boiled",
+    "proteinPer100g": 8.86,
+    "kcalPer100g": 132,
+    "portionG": {
+      "lo": 80,
+      "hi": 160
+    },
+    "volumeMl": 100,
+    "drinkable": false,
+    "tags": ["plant"],
+    "verified": false
+  },
+  {
+    "id": "chickpeas-cooked",
+    "fdcId": null,
+    "dataType": null,
+    "name": "Chickpeas, boiled",
+    "proteinPer100g": 8.86,
+    "kcalPer100g": 164,
+    "portionG": {
+      "lo": 80,
+      "hi": 160
+    },
+    "volumeMl": 100,
+    "drinkable": false,
+    "tags": ["plant"],
+    "verified": false
+  },
+  {
+    "id": "hummus",
+    "fdcId": null,
+    "dataType": null,
+    "name": "Hummus, commercial",
+    "proteinPer100g": 7.9,
+    "kcalPer100g": 166,
+    "portionG": {
+      "lo": 30,
+      "hi": 60
+    },
+    "volumeMl": 35,
+    "drinkable": false,
+    "tags": ["plant"],
+    "verified": false
+  },
+  {
+    "id": "milk-whole",
+    "fdcId": null,
+    "dataType": null,
+    "name": "Milk, whole",
+    "proteinPer100g": 3.28,
+    "kcalPer100g": 61,
+    "portionG": {
+      "lo": 200,
+      "hi": 300
+    },
+    "volumeMl": 250,
+    "drinkable": true,
+    "tags": ["dairy"],
+    "verified": false
+  },
+  {
+    "id": "milk-skim",
+    "fdcId": null,
+    "dataType": null,
+    "name": "Milk, nonfat",
+    "proteinPer100g": 3.37,
+    "kcalPer100g": 34,
+    "portionG": {
+      "lo": 200,
+      "hi": 300
+    },
+    "volumeMl": 250,
+    "drinkable": true,
+    "tags": ["dairy"],
+    "verified": false
+  },
+  {
+    "id": "soy-milk",
+    "fdcId": null,
+    "dataType": null,
+    "name": "Soy milk, unsweetened",
+    "proteinPer100g": 3.0,
+    "kcalPer100g": 33,
+    "portionG": {
+      "lo": 200,
+      "hi": 300
+    },
+    "volumeMl": 250,
+    "drinkable": true,
+    "tags": ["soy", "plant"],
+    "verified": false
+  },
+  {
+    "id": "peanut-butter",
+    "fdcId": null,
+    "dataType": null,
+    "name": "Peanut butter, smooth",
+    "proteinPer100g": 25.09,
+    "kcalPer100g": 588,
+    "portionG": {
+      "lo": 16,
+      "hi": 32
+    },
+    "volumeMl": 20,
+    "drinkable": false,
+    "tags": ["nuts", "plant"],
+    "verified": false
+  },
+  {
+    "id": "almonds",
+    "fdcId": null,
+    "dataType": null,
+    "name": "Almonds",
+    "proteinPer100g": 21.15,
+    "kcalPer100g": 579,
+    "portionG": {
+      "lo": 15,
+      "hi": 30
+    },
+    "volumeMl": 25,
+    "drinkable": false,
+    "tags": ["nuts", "plant"],
+    "verified": false
+  },
+  {
+    "id": "whey-powder-generic",
+    "fdcId": null,
+    "dataType": null,
+    "name": "Protein powder, whey-based (generic, mixed into a drink)",
+    "proteinPer100g": 78.1,
+    "kcalPer100g": 352,
+    "portionG": {
+      "lo": 20,
+      "hi": 30
+    },
+    "volumeMl": 200,
+    "drinkable": true,
+    "tags": ["dairy"],
+    "verified": false
+  }
+]

@@ -1,0 +1,23 @@
+{
+  "fdcId": 173424,
+  "description": "Egg, whole, cooked, hard-boiled",
+  "dataType": "SR Legacy",
+  "foodNutrients": [
+    {
+      "nutrient": {
+        "id": 1008,
+        "number": "208",
+        "name": "Energy"
+      },
+      "amount": 100
+    },
+    {
+      "nutrient": {
+        "id": 1003,
+        "number": "203",
+        "name": "Protein"
+      },
+      "amount": 12.58
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "name": "usda-fooddata",
+  "version": "0.1.0",
+  "description": "Look up and verify food protein values against USDA FoodData Central instead of guessing.",
+  "keywords": ["usda", "nutrition", "protein", "food", "fdc"]
+}

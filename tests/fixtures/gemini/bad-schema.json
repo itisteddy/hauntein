@@ -1,0 +1,15 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "role": "model",
+        "parts": [
+          {
+            "text": "{\"items\": [{\"label\": \"Toast\", \"portionG\": {\"lo\": 90, \"hi\": 30}, \"confidence\": 2}]}"
+          }
+        ]
+      },
+      "finishReason": "STOP"
+    }
+  ]
+}

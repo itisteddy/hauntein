@@ -5,7 +5,8 @@ export type AppetiteHint = 'SMALL' | 'NORMAL' | 'LARGE';
 
 export interface CuratedFood {
   id: string;
-  fdcId: number;
+  /** FDC id when known. Null until the entry has been matched to an FDC record. */
+  fdcId: number | null;
   name: string;
   proteinPer100g: number;
   kcalPer100g: number;
@@ -33,7 +34,7 @@ const cmp = (a: number, b: number) => (a < b ? -1 : a > b ? 1 : 0);
 const cmpStr = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
 function foodOrder(a: CuratedFood, b: CuratedFood): number {
-  return cmpStr(a.id, b.id) || cmp(a.fdcId, b.fdcId) || cmpStr(a.name, b.name);
+  return cmpStr(a.id, b.id) || cmp(a.fdcId ?? 0, b.fdcId ?? 0) || cmpStr(a.name, b.name);
 }
 
 function makeCandidate(foods: CuratedFood[]): Candidate {

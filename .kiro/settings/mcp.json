@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "usda-fdc": {
+      "command": "node",
+      "args": ["packages/usda-fdc-mcp/dist/index.js"],
+      "env": { "FDC_API_KEY": "${FDC_API_KEY}" },
+      "disabled": false
+    }
+  }
+}

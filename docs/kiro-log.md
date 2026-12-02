@@ -15,6 +15,14 @@ Notes:
 - Scripts: `scripts/claims-lint.mjs` (src/ui and README.md; brand names stored reversed so the script holds none in plain text) and `scripts/secret-scan.mjs` (repo-wide, never prints matched values). Both wired into `npm run check`. Each was run once against a temporary file with a violation and exited 1; the temporary files were deleted.
 - Design choices where the spec was silent: with a known weight, only the g/kg limits apply (no extra 20–250 g cap); under the kidney flag, non-clinician kinds return `OUT_OF_RANGE`; `SMALL` hint ranks fewest non-drinkable foods first, then volume; `LARGE` ranks like `NORMAL`; `MealLog` is `{ id, day, protein: Interval }`.
 
+- meal-vision-pipeline, ghost-week task 1, usda-fdc-mcp-power tasks 1.1, 1.2, 2.1, 3.1 were run in a second non-interactive Kiro CLI session with no network keys (`GEMINI_API_KEY`, `FDC_API_KEY` absent).
+- Missing keys: both functions return HTTP 503 `NOT_CONFIGURED` without any upstream call (design table updated; it said `CONFIG_MISSING`). The client turns it into a `ServiceError` with fallbacks `demo` and `manual`. Non-JSON replies (no function behind `/api`) become `UNAVAILABLE` with the same fallbacks.
+- Fixtures under `tests/fixtures/` are hand-written to the documented Gemini and FDC response shapes. They are not recordings. Some FDC ids in them are synthetic (`9990xx`). No fixture claims to be verified.
+- The Gemini model id `gemini-3.8-flash` comes from the spec and was not checked against current Gemini documentation (no network use). Confirm it before the first live call.
+- `src/data/curated-foods.json`: 28 foods built from remembered USDA values, not from the MCP tools. Every entry has `"verified": false`. `fdcId` and `dataType` are recorded for 6 entries (hard-boiled egg, plain nonfat Greek yogurt, light tuna in water, farmed Atlantic salmon, roasted chicken breast, boiled lentils); the other 22 are `null` because the id was not certain. `CuratedFood.fdcId` in `src/domain/suggest.ts` became `number | null` for this. **Task 3.2 (nutrition-verifier / `verify_food_list`) is pending an FDC key.** Demo Mode fdc lookups use only entries that have an id.
+- Not exercised: the real canvas path of `prepareImage` (unit tests use a fake codec; the Playwright check comes with the UI), installing the power in the Kiro IDE, and any live Gemini or FDC call.
+- Added dependencies: `@modelcontextprotocol/sdk` (the MCP server, in the `packages/usda-fdc-mcp` workspace) and `zod` for that package. No `@netlify/functions` types: the functions use the standard `Request`/`Response` signature, and `netlify.toml` maps `/api/*` to them.
+
 ## Analyze Requirements / Correctness
 
 - Kiro IDE Correctness pass for nutrition-engine requirements 2, 5 and 6 (task 4): skipped. This session was non-interactive and ran without the IDE. Requirements are covered by the unit and fast-check tests only.
@@ -26,10 +34,20 @@ Notes:
 - nutrition-engine tasks 1–5: property tests for Properties 1–9 and 11 in `tests/property/*.prop.test.ts`, with 1,000 runs for the interval core and Property 6, and 300–500 runs elsewhere. Every property passed on its first run, so no counterexample was found or fixed.
 - Test count at the end: 69 tests in 9 files, all passing.
 
+- meal-vision-pipeline Property 12 (`tests/property/vision-sanitizer.prop.test.ts`, 500 runs per property) and ghost-week Property 10 (`tests/property/cycle.prop.test.ts`, 1,000 runs on range and periodicity, 500 on the dose-weekday case). All passed on the first run, so no counterexample was found.
+- Test count at the end: 148 tests in 18 files, all passing.
+
 ## Custom agents
 
 ## MCP / powers
 
+- `packages/usda-fdc-mcp` (stdio, tools `search_foods`, `get_food`, `protein_per_100g`, `verify_food_list`) builds with `npm run build:mcp`. It is registered in `.kiro/settings/mcp.json` and packaged in `powers/usda-fooddata`. Started once without `FDC_API_KEY`, it printed the setup message and exited 1. It has never talked to the real FDC API.
+
 ## What Kiro got wrong
 
 - Nothing observed in nutrition-engine tasks 1–5 beyond a first-pass `MAX_FOODS` constant left unused in `src/domain/suggest.ts`, which `tsc` flagged (noUnusedLocals) and was removed.
+
+- `netlify/functions/vision.ts` first assigned `items = null` and then reassigned it in a try/catch. ESLint (`no-useless-assignment`) flagged it, and it became a small `parseCandidates` helper.
+- An image-prep unit test used a size figure that fit under 2 MB at the second quality step, so the expected third step never ran. The test arithmetic was corrected (3.2 bytes per pixel), not the code.
+- A `cycleStats` unit test added fourteen extra days by mistake and counted three logged days instead of one. The test setup was fixed.
+- Task 3.1 says to build the list "using the MCP tools". That was not possible without a key, so the list is unverified (see above).

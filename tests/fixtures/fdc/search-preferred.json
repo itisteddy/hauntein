@@ -1,0 +1,61 @@
+{
+  "totalHits": 2,
+  "foods": [
+    {
+      "fdcId": 173424,
+      "description": "Egg, whole, cooked, hard-boiled",
+      "dataType": "SR Legacy",
+      "foodNutrients": [
+        {
+          "nutrientId": 1008,
+          "nutrientNumber": "208",
+          "nutrientName": "Energy",
+          "unitName": "KCAL",
+          "value": 155
+        },
+        {
+          "nutrientId": 1003,
+          "nutrientNumber": "203",
+          "nutrientName": "Protein",
+          "unitName": "G",
+          "value": 12.58
+        }
+      ]
+    },
+    {
+      "fdcId": 170903,
+      "description": "Yogurt, Greek, plain, nonfat",
+      "dataType": "SR Legacy",
+      "foodNutrients": [
+        {
+          "nutrientId": 1003,
+          "nutrientNumber": "203",
+          "nutrientName": "Protein",
+          "unitName": "G",
+          "value": 10.19
+        },
+        {
+          "nutrientId": 1008,
+          "nutrientNumber": "208",
+          "nutrientName": "Energy",
+          "unitName": "KCAL",
+          "value": 59
+        }
+      ]
+    },
+    {
+      "fdcId": 999001,
+      "description": "Entry without protein",
+      "dataType": "Foundation",
+      "foodNutrients": [
+        {
+          "nutrientId": 1008,
+          "nutrientNumber": "208",
+          "nutrientName": "Energy",
+          "unitName": "KCAL",
+          "value": 10
+        }
+      ]
+    }
+  ]
+}
