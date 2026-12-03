@@ -25,7 +25,7 @@ test.describe('meal review (demo fixtures)', () => {
     expect(await rangeOf(first.getByTestId('portion'))).toEqual([120, 220]);
     await expect(first.getByTestId('fdc-chip')).toContainText('Greek yogurt');
     const link = first.getByRole('link', { name: /USDA source record/ });
-    await expect(link).toHaveAttribute('href', /fdc\.nal\.usda\.gov\/food-details\/170903/);
+    await expect(link).toHaveAttribute('href', /fdc\.nal\.usda\.gov\/food-details\/170894/);
     await expect(link).toHaveAttribute('rel', /noopener/);
     await checkScreen(page, testInfo, 'meal', '1-review');
   });
@@ -76,9 +76,11 @@ test.describe('meal review (demo fixtures)', () => {
     await options.nth(1).check();
     await expect(first.getByTestId('fdc-chip')).not.toHaveText(before);
     await expect(first.getByTestId('fdc-chip')).toContainText('whole milk');
-    // An entry without a USDA id says so and has no source link.
-    await expect(first.getByRole('link', { name: /USDA source record/ })).toHaveCount(0);
-    await expect(first.getByTestId('fdc-chip')).toContainText('not matched to a USDA record yet');
+    // The swapped-in curated entry now carries its own USDA id and source link.
+    await expect(first.getByRole('link', { name: /USDA source record/ })).toHaveAttribute(
+      'href',
+      /fdc\.nal\.usda\.gov\/food-details\/2259794/,
+    );
   });
 
   test('search for another food by name', async ({ page }) => {

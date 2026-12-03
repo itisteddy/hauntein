@@ -13,12 +13,12 @@
     "volumeMl": 80,
     "drinkable": false,
     "tags": ["egg"],
-    "verified": false
+    "verified": true
   },
   {
     "id": "egg-white-raw",
-    "fdcId": null,
-    "dataType": null,
+    "fdcId": 172183,
+    "dataType": "SR Legacy",
     "name": "Egg white, raw",
     "proteinPer100g": 10.9,
     "kcalPer100g": 52,
@@ -29,11 +29,11 @@
     "volumeMl": 100,
     "drinkable": true,
     "tags": ["egg"],
-    "verified": false
+    "verified": true
   },
   {
     "id": "greek-yogurt-nonfat",
-    "fdcId": 170903,
+    "fdcId": 170894,
     "dataType": "SR Legacy",
     "name": "Greek yogurt, plain, nonfat",
     "proteinPer100g": 10.19,
@@ -45,15 +45,15 @@
     "volumeMl": 170,
     "drinkable": false,
     "tags": ["dairy"],
-    "verified": false
+    "verified": true
   },
   {
     "id": "greek-yogurt-whole",
-    "fdcId": null,
-    "dataType": null,
+    "fdcId": 2259794,
+    "dataType": "Foundation",
     "name": "Greek yogurt, plain, whole milk",
-    "proteinPer100g": 9.0,
-    "kcalPer100g": 97,
+    "proteinPer100g": 8.78,
+    "kcalPer100g": 95,
     "portionG": {
       "lo": 150,
       "hi": 250
@@ -61,14 +61,14 @@
     "volumeMl": 170,
     "drinkable": false,
     "tags": ["dairy"],
-    "verified": false
+    "verified": true
   },
   {
     "id": "cottage-cheese-lowfat",
-    "fdcId": null,
-    "dataType": null,
+    "fdcId": 172182,
+    "dataType": "SR Legacy",
     "name": "Cottage cheese, lowfat 2%",
-    "proteinPer100g": 11.72,
+    "proteinPer100g": 10.45,
     "kcalPer100g": 81,
     "portionG": {
       "lo": 100,
@@ -77,12 +77,12 @@
     "volumeMl": 110,
     "drinkable": false,
     "tags": ["dairy"],
-    "verified": false
+    "verified": true
   },
   {
     "id": "ricotta-part-skim",
-    "fdcId": null,
-    "dataType": null,
+    "fdcId": 171248,
+    "dataType": "SR Legacy",
     "name": "Ricotta cheese, part skim",
     "proteinPer100g": 11.39,
     "kcalPer100g": 138,
@@ -93,15 +93,15 @@
     "volumeMl": 70,
     "drinkable": false,
     "tags": ["dairy"],
-    "verified": false
+    "verified": true
   },
   {
     "id": "string-cheese",
-    "fdcId": null,
-    "dataType": null,
+    "fdcId": 171244,
+    "dataType": "SR Legacy",
     "name": "Mozzarella, part skim, low moisture (string cheese)",
-    "proteinPer100g": 24.26,
-    "kcalPer100g": 254,
+    "proteinPer100g": 23.75,
+    "kcalPer100g": 295,
     "portionG": {
       "lo": 28,
       "hi": 56
@@ -109,15 +109,15 @@
     "volumeMl": 30,
     "drinkable": false,
     "tags": ["dairy"],
-    "verified": false
+    "verified": true
   },
   {
     "id": "cheddar",
-    "fdcId": null,
-    "dataType": null,
+    "fdcId": 328637,
+    "dataType": "Foundation",
     "name": "Cheddar cheese",
-    "proteinPer100g": 24.9,
-    "kcalPer100g": 403,
+    "proteinPer100g": 23.3,
+    "kcalPer100g": 408,
     "portionG": {
       "lo": 28,
       "hi": 56
@@ -125,11 +125,11 @@
     "volumeMl": 25,
     "drinkable": false,
     "tags": ["dairy"],
-    "verified": false
+    "verified": true
   },
   {
     "id": "tuna-canned-water",
-    "fdcId": 175159,
+    "fdcId": 171986,
     "dataType": "SR Legacy",
     "name": "Tuna, light, canned in water, drained",
     "proteinPer100g": 25.51,
@@ -141,11 +141,11 @@
     "volumeMl": 70,
     "drinkable": false,
     "tags": ["fish"],
-    "verified": false
+    "verified": true
   },
   {
     "id": "salmon-cooked",
-    "fdcId": 175167,
+    "fdcId": 175168,
     "dataType": "SR Legacy",
     "name": "Salmon, Atlantic, farmed, cooked",
     "proteinPer100g": 22.1,
@@ -157,12 +157,12 @@
     "volumeMl": 70,
     "drinkable": false,
     "tags": ["fish"],
-    "verified": false
+    "verified": true
   },
   {
     "id": "sardines-canned",
-    "fdcId": null,
-    "dataType": null,
+    "fdcId": 175139,
+    "dataType": "SR Legacy",
     "name": "Sardines, canned in oil, drained",
     "proteinPer100g": 24.62,
     "kcalPer100g": 208,
@@ -173,14 +173,14 @@
     "volumeMl": 60,
     "drinkable": false,
     "tags": ["fish"],
-    "verified": false
+    "verified": true
   },
   {
     "id": "shrimp-cooked",
-    "fdcId": null,
-    "dataType": null,
+    "fdcId": 175180,
+    "dataType": "SR Legacy",
     "name": "Shrimp, cooked",
-    "proteinPer100g": 24.0,
+    "proteinPer100g": 23.98,
     "kcalPer100g": 99,
     "portionG": {
       "lo": 50,
@@ -189,12 +189,12 @@
     "volumeMl": 60,
     "drinkable": false,
     "tags": ["fish"],
-    "verified": false
+    "verified": true
   },
   {
     "id": "cod-cooked",
-    "fdcId": null,
-    "dataType": null,
+    "fdcId": 171956,
+    "dataType": "SR Legacy",
     "name": "Cod, Atlantic, cooked",
     "proteinPer100g": 22.83,
     "kcalPer100g": 105,
@@ -205,7 +205,7 @@
     "volumeMl": 70,
     "drinkable": false,
     "tags": ["fish"],
-    "verified": false
+    "verified": true
   },
   {
     "id": "chicken-breast-roasted",
@@ -221,12 +221,12 @@
     "volumeMl": 60,
     "drinkable": false,
     "tags": ["meat"],
-    "verified": false
+    "verified": true
   },
   {
     "id": "beef-jerky",
-    "fdcId": null,
-    "dataType": null,
+    "fdcId": 167536,
+    "dataType": "SR Legacy",
     "name": "Beef jerky",
     "proteinPer100g": 33.2,
     "kcalPer100g": 410,
@@ -237,12 +237,12 @@
     "volumeMl": 30,
     "drinkable": false,
     "tags": ["meat"],
-    "verified": false
+    "verified": true
   },
   {
     "id": "tofu-regular",
-    "fdcId": null,
-    "dataType": null,
+    "fdcId": 172476,
+    "dataType": "SR Legacy",
     "name": "Tofu, raw, regular",
     "proteinPer100g": 8.08,
     "kcalPer100g": 76,
@@ -253,12 +253,12 @@
     "volumeMl": 120,
     "drinkable": false,
     "tags": ["soy", "plant"],
-    "verified": false
+    "verified": true
   },
   {
     "id": "tempeh",
-    "fdcId": null,
-    "dataType": null,
+    "fdcId": 174272,
+    "dataType": "SR Legacy",
     "name": "Tempeh",
     "proteinPer100g": 20.29,
     "kcalPer100g": 192,
@@ -269,12 +269,12 @@
     "volumeMl": 60,
     "drinkable": false,
     "tags": ["soy", "plant"],
-    "verified": false
+    "verified": true
   },
   {
     "id": "edamame-prepared",
-    "fdcId": null,
-    "dataType": null,
+    "fdcId": 168411,
+    "dataType": "SR Legacy",
     "name": "Edamame, frozen, prepared",
     "proteinPer100g": 11.91,
     "kcalPer100g": 121,
@@ -285,7 +285,7 @@
     "volumeMl": 90,
     "drinkable": false,
     "tags": ["soy", "plant"],
-    "verified": false
+    "verified": true
   },
   {
     "id": "lentils-cooked",
@@ -301,12 +301,12 @@
     "volumeMl": 120,
     "drinkable": false,
     "tags": ["plant"],
-    "verified": false
+    "verified": true
   },
   {
     "id": "black-beans-cooked",
-    "fdcId": null,
-    "dataType": null,
+    "fdcId": 173735,
+    "dataType": "SR Legacy",
     "name": "Black beans, boiled",
     "proteinPer100g": 8.86,
     "kcalPer100g": 132,
@@ -317,12 +317,12 @@
     "volumeMl": 100,
     "drinkable": false,
     "tags": ["plant"],
-    "verified": false
+    "verified": true
   },
   {
     "id": "chickpeas-cooked",
-    "fdcId": null,
-    "dataType": null,
+    "fdcId": 173757,
+    "dataType": "SR Legacy",
     "name": "Chickpeas, boiled",
     "proteinPer100g": 8.86,
     "kcalPer100g": 164,
@@ -333,15 +333,15 @@
     "volumeMl": 100,
     "drinkable": false,
     "tags": ["plant"],
-    "verified": false
+    "verified": true
   },
   {
     "id": "hummus",
-    "fdcId": null,
-    "dataType": null,
+    "fdcId": 321358,
+    "dataType": "Foundation",
     "name": "Hummus, commercial",
-    "proteinPer100g": 7.9,
-    "kcalPer100g": 166,
+    "proteinPer100g": 7.35,
+    "kcalPer100g": 229,
     "portionG": {
       "lo": 30,
       "hi": 60
@@ -349,15 +349,15 @@
     "volumeMl": 35,
     "drinkable": false,
     "tags": ["plant"],
-    "verified": false
+    "verified": true
   },
   {
     "id": "milk-whole",
-    "fdcId": null,
-    "dataType": null,
+    "fdcId": 746782,
+    "dataType": "Foundation",
     "name": "Milk, whole",
-    "proteinPer100g": 3.28,
-    "kcalPer100g": 61,
+    "proteinPer100g": 3.27,
+    "kcalPer100g": 60,
     "portionG": {
       "lo": 200,
       "hi": 300
@@ -365,14 +365,14 @@
     "volumeMl": 250,
     "drinkable": true,
     "tags": ["dairy"],
-    "verified": false
+    "verified": true
   },
   {
     "id": "milk-skim",
-    "fdcId": null,
-    "dataType": null,
+    "fdcId": 746776,
+    "dataType": "Foundation",
     "name": "Milk, nonfat",
-    "proteinPer100g": 3.37,
+    "proteinPer100g": 3.43,
     "kcalPer100g": 34,
     "portionG": {
       "lo": 200,
@@ -381,15 +381,15 @@
     "volumeMl": 250,
     "drinkable": true,
     "tags": ["dairy"],
-    "verified": false
+    "verified": true
   },
   {
     "id": "soy-milk",
-    "fdcId": null,
-    "dataType": null,
+    "fdcId": 1999630,
+    "dataType": "Foundation",
     "name": "Soy milk, unsweetened",
-    "proteinPer100g": 3.0,
-    "kcalPer100g": 33,
+    "proteinPer100g": 3.55,
+    "kcalPer100g": 38,
     "portionG": {
       "lo": 200,
       "hi": 300
@@ -397,15 +397,15 @@
     "volumeMl": 250,
     "drinkable": true,
     "tags": ["soy", "plant"],
-    "verified": false
+    "verified": true
   },
   {
     "id": "peanut-butter",
-    "fdcId": null,
-    "dataType": null,
+    "fdcId": 172470,
+    "dataType": "SR Legacy",
     "name": "Peanut butter, smooth",
-    "proteinPer100g": 25.09,
-    "kcalPer100g": 588,
+    "proteinPer100g": 22.21,
+    "kcalPer100g": 598,
     "portionG": {
       "lo": 16,
       "hi": 32
@@ -413,12 +413,12 @@
     "volumeMl": 20,
     "drinkable": false,
     "tags": ["nuts", "plant"],
-    "verified": false
+    "verified": true
   },
   {
     "id": "almonds",
-    "fdcId": null,
-    "dataType": null,
+    "fdcId": 170567,
+    "dataType": "SR Legacy",
     "name": "Almonds",
     "proteinPer100g": 21.15,
     "kcalPer100g": 579,
@@ -429,14 +429,14 @@
     "volumeMl": 25,
     "drinkable": false,
     "tags": ["nuts", "plant"],
-    "verified": false
+    "verified": true
   },
   {
     "id": "whey-powder-generic",
-    "fdcId": null,
-    "dataType": null,
+    "fdcId": 173180,
+    "dataType": "SR Legacy",
     "name": "Protein powder, whey-based (generic, mixed into a drink)",
-    "proteinPer100g": 78.1,
+    "proteinPer100g": 78.13,
     "kcalPer100g": 352,
     "portionG": {
       "lo": 20,
@@ -445,6 +445,6 @@
     "volumeMl": 200,
     "drinkable": true,
     "tags": ["dairy"],
-    "verified": false
+    "verified": true
   }
 ]

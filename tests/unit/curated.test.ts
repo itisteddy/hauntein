@@ -9,8 +9,12 @@ describe('curated-foods.json', () => {
     expect(new Set(curatedEntries.map((e) => e.id)).size).toBe(curatedEntries.length);
   });
 
-  it('marks every entry verified:false until the FDC pass (task 3.2) has run', () => {
-    expect(curatedEntries.every((e) => e.verified === false)).toBe(true);
+  it('marks every entry verified with a positive fdcId and a dataType (FDC pass, task 3.2)', () => {
+    for (const e of curatedEntries) {
+      expect(e.verified, e.id).toBe(true);
+      expect(e.fdcId, e.id).toBeGreaterThan(0);
+      expect(e.dataType, e.id).not.toBeNull();
+    }
   });
 
   it('records dataType whenever it records an fdcId', () => {

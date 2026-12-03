@@ -15,10 +15,10 @@ Needs `FDC_API_KEY` in the environment for live verification. Fixtures can be wr
     - Registered in `.kiro/settings/mcp.json` (run `npm run build:mcp` first). Installing the power from the folder in the Kiro IDE is pending: no IDE in this session.
     - _Requirements: 13.4_
 
-- [ ] 3. Curated list (3.1 done, 3.2 pending)
+- [x] 3. Curated list (3.1 and 3.2 done)
   - [x] 3.1 Using the MCP tools, build `src/data/curated-foods.json` with 25–40 foods as specified. No medication or supplement brand names.
     - Built without an FDC key from remembered USDA values. Every entry has `"verified": false`; `fdcId` and `dataType` are recorded only for 6 entries where the id is known, the rest are `null`. `suggestFromCurated` in `src/data/curated.ts` is the consumer entry point.
     - _Requirements: 7.7_
-  - [ ] 3.2 Run the `nutrition-verifier` subagent (`verify_food_list`) and fix mismatches over 0.5 g.
-    - Pending: needs `FDC_API_KEY`. Do not set `verified: true` until it runs.
+  - [x] 3.2 Run the `nutrition-verifier` subagent (`verify_food_list`) and fix mismatches over 0.5 g.
+    - Done 2026-12-02 with live USDA FoodData Central lookups. All 28 entries now carry `fdcId`, `dataType`, FDC protein and kcal per 100 g, and `verified: true`. The greek-yogurt-nonfat id was corrected from 170903 (lowfat) to 170894.
     - _Requirements: 7.7, 13.2_
