@@ -19,7 +19,7 @@ Notes:
 - Missing keys: both functions return HTTP 503 `NOT_CONFIGURED` without any upstream call (design table updated; it said `CONFIG_MISSING`). The client turns it into a `ServiceError` with fallbacks `demo` and `manual`. Non-JSON replies (no function behind `/api`) become `UNAVAILABLE` with the same fallbacks.
 - Fixtures under `tests/fixtures/` are hand-written to the documented Gemini and FDC response shapes. They are not recordings. Some FDC ids in them are synthetic (`9990xx`). No fixture claims to be verified.
 - The Gemini model id `gemini-3.8-flash` comes from the spec and was not checked against current Gemini documentation (no network use). Confirm it before the first live call.
-- `src/data/curated-foods.json`: 28 foods built from remembered USDA values, not from the MCP tools. Every entry has `"verified": false`. `fdcId` and `dataType` are recorded for 6 entries (hard-boiled egg, plain nonfat Greek yogurt, light tuna in water, farmed Atlantic salmon, roasted chicken breast, boiled lentils); the other 22 are `null` because the id was not certain. `CuratedFood.fdcId` in `src/domain/suggest.ts` became `number | null` for this. **Task 3.2 (nutrition-verifier / `verify_food_list`) is pending an FDC key.** Demo Mode fdc lookups use only entries that have an id.
+- `src/data/curated-foods.json`: 28 foods built from remembered USDA values, not from the MCP tools. Every entry had `"verified": false` at that time. `fdcId` and `dataType` are recorded for 6 entries (hard-boiled egg, plain nonfat Greek yogurt, light tuna in water, farmed Atlantic salmon, roasted chicken breast, boiled lentils); the other 22 are `null` because the id was not certain. `CuratedFood.fdcId` in `src/domain/suggest.ts` became `number | null` for this. **Task 3.2 (nutrition-verifier / `verify_food_list`) is pending an FDC key.** Demo Mode fdc lookups use only entries that have an id. (superseded: see Update below)
 - Not exercised: the real canvas path of `prepareImage` (unit tests use a fake codec; the Playwright check comes with the UI), installing the power in the Kiro IDE, and any live Gemini or FDC call.
 - Added dependencies: `@modelcontextprotocol/sdk` (the MCP server, in the `packages/usda-fdc-mcp` workspace) and `zod` for that package. No `@netlify/functions` types: the functions use the standard `Request`/`Response` signature, and `netlify.toml` maps `/api/*` to them.
 
@@ -41,7 +41,7 @@ Notes:
 
 ## MCP / powers
 
-- `packages/usda-fdc-mcp` (stdio, tools `search_foods`, `get_food`, `protein_per_100g`, `verify_food_list`) builds with `npm run build:mcp`. It is registered in `.kiro/settings/mcp.json` and packaged in `powers/usda-fooddata`. Started once without `FDC_API_KEY`, it printed the setup message and exited 1. It has never talked to the real FDC API.
+- `packages/usda-fdc-mcp` (stdio, tools `search_foods`, `get_food`, `protein_per_100g`, `verify_food_list`) builds with `npm run build:mcp`. It is registered in `.kiro/settings/mcp.json` and packaged in `powers/usda-fooddata`. Started once without `FDC_API_KEY`, it printed the setup message and exited 1. It has never talked to the real FDC API. (superseded: see Update below)
 
 ## What Kiro got wrong
 
@@ -50,7 +50,7 @@ Notes:
 - `netlify/functions/vision.ts` first assigned `items = null` and then reassigned it in a try/catch. ESLint (`no-useless-assignment`) flagged it, and it became a small `parseCandidates` helper.
 - An image-prep unit test used a size figure that fit under 2 MB at the second quality step, so the expected third step never ran. The test arithmetic was corrected (3.2 bytes per pixel), not the code.
 - A `cycleStats` unit test added fourteen extra days by mistake and counted three logged days instead of one. The test setup was fixed.
-- Task 3.1 says to build the list "using the MCP tools". That was not possible without a key, so the list is unverified (see above).
+- Task 3.1 says to build the list "using the MCP tools". That was not possible without a key, so the list is unverified (see above). (superseded: see Update below)
 
 ## ghost-ui tasks 1–3 and 4.1, ghost-week tasks 2.1–2.3
 
@@ -230,3 +230,38 @@ All application code, tests and spec checkbox updates were written by Kiro CLI 3
 - Effect on Demo Mode: "Chicken and lentils" now sums about 34-63 g for the whole plate (lentils alone 9-16 g instead of 23-41 g); the seeded day stays Lingering. The e2e test "the default Demo Mode day is banished by the sample meal" was wrong after the fix (the low end no longer clears the 100 g target on top of the seeded meals); it now asserts Lingering and the `BIG` reaction, and is renamed. The lower-target banished reaction test is unchanged.
 - Tests: `tests/unit/match.test.ts` (every sample label matches the expected food first, "Cooked lentils" → "Lentils, boiled", plural folding, at most 5 and deterministic, sample ranges equal ranges computed from expected foods and the lentil range is about 9-16 g), `tests/property/match.prop.test.ts` (adding generic words never changes the first result when the distinctive words single out one food; a generic word never lifts a food lacking the distinctive word). Cases where several foods share the distinctive word may reorder by preparation match, by design.
 - Results: `npm run check` (247 tests) and `npm run build` pass; Playwright 204 passed and 2 failed (the reaction test above); after the test change `reaction.spec.ts` passes 28/28 and the other 176 tests were unchanged.
+
+## Update, Dec 2, 2026 evening
+
+Records the live state. Earlier entries are kept as history; the ones marked "superseded" above are replaced by this section.
+
+### Live USDA verification of the curated list
+
+- All 28 curated foods were checked against live USDA FoodData Central on Dec 2, 2026 (commit 19e0128). Every entry now has `fdcId`, `dataType`, USDA protein and kcal per 100 g, and `verified: true`.
+- Three stored ids from the earlier remembered-values list were wrong and were corrected.
+- The check used the repo's own `verifyFoodList` from `packages/usda-fdc-mcp`, run against the live API from an operator-side script.
+- Not done: the MCP server was not exercised through the Kiro IDE, the power was not installed in the IDE, and the `nutrition-verifier` agent was not run as an agent.
+
+### Live deploy and photo reads
+
+- Live at https://hauntein.netlify.app (Demo Mode: `/?demo=1`), Netlify free plan, auto-deploy from `main`. It was not deployed through a Kiro Netlify power.
+- `/api/fdc` returns live USDA matches (`FDC_API_KEY` is set on Netlify, server-side only).
+- Real photo reads were exercised on the live site on Dec 2, 2026: two real meal photos returned labels and portion ranges, and no nutrients from the model. Server-side caps (3 per IP per day, 20 per day, 300 per month) stay in force.
+
+### Live test totals
+
+- `npm run check`: 247 unit and property tests pass.
+- Playwright: 206 tests (103 per viewport, 1280x800 and 390x844) pass locally and passed 206/206 against the live site on two runs.
+- Live mobile Lighthouse on `/` and `/?demo=1`: 100 performance, 100 accessibility, 100 best practices, 100 SEO.
+
+### Bugs found during live verification
+
+1. A CSP `eval` violation from zod's JIT probe. Fixed with `z.config({ jitless: true })`; the CSP is unchanged. A CDP Audits e2e test covers it.
+2. Demo Mode sample "Cooked lentils" matched "Cod, Atlantic, cooked" because the generic word "cooked" tied with "lentils". The matcher now ignores generic preparation words, and the sample range went from 23–41 g to 9–16 g. A regression test covers it.
+
+Both were fixed by Kiro CLI with regression tests.
+
+### Still not observed
+
+- Hook run counts: none observed, none claimed.
+- IDE Correctness pass, Kiro Web and Kiro Crew: not used.
