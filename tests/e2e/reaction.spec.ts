@@ -47,12 +47,16 @@ test.describe('meal reaction', () => {
     await checkScreen(page, testInfo, 'reaction', '1-sample');
   });
 
-  test('the default Demo Mode day is banished by the sample meal', async ({ page }, testInfo) => {
+  test('the default Demo Mode day stays Lingering after the lentil sample, because the low end falls short', async ({
+    page,
+  }, testInfo) => {
     await page.goto('/?demo=1');
     await logSample(page);
-    await expect(page.getByTestId('reaction')).toHaveAttribute('data-kind', 'BANISHED_BY_MEAL');
+    await expect(page.getByTestId('reaction')).toHaveAttribute('data-kind', 'BIG');
+    await expect(page.getByTestId('reaction')).toHaveAttribute('data-state', 'LINGERING');
+    await expect(page.getByTestId('state-label')).toHaveText('Lingering');
     await expect(page.getByTestId('reaction-line')).toContainText('Could be up to');
-    await checkScreen(page, testInfo, 'reaction', '0-demo-banished');
+    await checkScreen(page, testInfo, 'reaction', '0-demo-lingering');
   });
 
   test('a manual meal shows the low-end delta', async ({ page }, testInfo) => {
