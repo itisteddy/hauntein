@@ -298,3 +298,13 @@ Both were fixed by Kiro CLI with regression tests.
 - Added `tests/unit/hook-core.test.ts` (examples and one fast-check property; no process is spawned).
 - Not done: the agent was not run, so spec tasks 4.1–4.3 and 5.2 stay unchecked and no hook firings are recorded. The `tool_input.path` key for `fs_write` is as observed earlier; the script also accepts `file_path` and `filePath`. The IDE-format hooks in `.kiro/hooks` are still not claimed as observed.
 - `npm run check` now runs 297 unit and property tests and passes; the README count was updated.
+
+## Session: hauntein-dev agent, first run
+
+- This session ran under the hauntein-dev agent; the hook counts are in docs/hook-log.jsonl.
+
+## MCP session: usda-fdc inside the hauntein-dev agent
+
+- `verify_food_list` on `src/data/curated-foods.json`: 28 rows, 28 with `ok: true`, 0 with `ok: false`. The largest differences between stored and returned protein were 0.003 g per 100 g (soy milk, unsweetened: 3.55 expected, 3.546875 returned) and 0.001 g per 100 g (Greek yogurt, plain, whole milk: 8.78 expected, 8.77888 returned). All other rows had a difference of 0.
+- `search_foods` for "lentils, cooked": top result fdcId 175254, "Lentils, mature seeds, cooked, boiled, with salt" (SR Legacy), 9.02 g protein per 100 g in the search result.
+- `protein_per_100g` for fdcId 175254: 9.02 g per 100 g.

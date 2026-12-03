@@ -1,42 +1,102 @@
 {
   "name": "hauntein-dev",
   "description": "Hauntein project agent: loads the steering files, can use the usda-fdc MCP server, and logs hook firings to docs/hook-log.jsonl.",
-  "tools": ["read", "write", "shell", "@usda-fdc"],
-  "allowedTools": ["fs_read", "fs_write", "execute_bash", "@usda-fdc"],
-  "resources": ["file://.kiro/steering/*.md"],
+  "tools": [
+    "@usda-fdc",
+    "read",
+    "shell",
+    "write"
+  ],
+  "allowedTools": [
+    "fs_read",
+    "fs_write",
+    "execute_bash",
+    "@usda-fdc"
+  ],
+  "resources": [
+    "file://.kiro/steering/*.md"
+  ],
   "mcpServers": {
     "usda-fdc": {
       "command": "node",
-      "args": ["packages/usda-fdc-mcp/dist/index.js"],
-      "env": { "FDC_API_KEY": "${FDC_API_KEY}" }
+      "args": [
+        "packages/usda-fdc-mcp/dist/index.js"
+      ],
+      "env": {
+        "FDC_API_KEY": "${FDC_API_KEY}"
+      }
     }
   },
   "hooks": [
     {
       "name": "session-start",
       "trigger": "agentSpawn",
-      "action": { "type": "command", "command": "node scripts/hook-log.mjs session-start" },
+      "action": {
+        "type": "command",
+        "command": "node scripts/hook-log.mjs session-start"
+      },
       "timeout": 10
     },
     {
       "name": "secret-scan",
       "trigger": "preToolUse",
       "matcher": "shell",
-      "action": { "type": "command", "command": "node scripts/hook-log.mjs secret-scan" },
+      "action": {
+        "type": "command",
+        "command": "node scripts/hook-log.mjs secret-scan"
+      },
       "timeout": 60
     },
     {
       "name": "post-write",
       "trigger": "postToolUse",
       "matcher": "write",
-      "action": { "type": "command", "command": "node scripts/hook-log.mjs claims-lint 'typecheck?'" },
+      "action": {
+        "type": "command",
+        "command": "node scripts/hook-log.mjs claims-lint 'typecheck?'"
+      },
       "timeout": 300
     },
     {
       "name": "session-end",
       "trigger": "stop",
-      "action": { "type": "command", "command": "node scripts/hook-log.mjs session-end" },
+      "action": {
+        "type": "command",
+        "command": "node scripts/hook-log.mjs session-end"
+      },
       "timeout": 10
     }
-  ]
+  ],
+  "permissions": {
+    "rules": [
+      {
+        "capability": "fs_read",
+        "effect": "allow"
+      },
+      {
+        "capability": "fs_write",
+        "effect": "allow"
+      },
+      {
+        "capability": "shell",
+        "effect": "allow"
+      },
+      {
+        "capability": "mcp",
+        "match": [
+          "usda-fdc/*"
+        ],
+        "effect": "allow"
+      },
+      {
+        "capability": "skill",
+        "effect": "allow"
+      }
+    ]
+  },
+  "kiroUpgrade": {
+    "revision": 3,
+    "fingerprint": "sha256:5e86c50b1f199b811f0cf98fbaa2099659813ac2950dca67cd442b3e8e0fe9f7",
+    "source": "sha256:18da2b2add67068bf7c0b3f02ccc44937fe488d61fe083a82c8fc70e51346b04"
+  }
 }
