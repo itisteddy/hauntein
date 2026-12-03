@@ -1,5 +1,5 @@
 import { gap as gapOf, ghostState, type GhostState } from './ghost';
-import type { Interval } from './interval';
+import { displayHigh, displayLow, type Interval } from './interval';
 
 export type ReactionKind = 'BANISHED_BY_MEAL' | 'BIG' | 'SOME' | 'CALM';
 
@@ -46,8 +46,8 @@ export function mealEffect(before: Interval, after: Interval, target: number): M
 
 /** "Counted the low end: +32 g. Could be up to +48 g." One figure when both round the same. */
 export function reactionLine(effect: Pick<MealEffect, 'lowGain' | 'highGain'>): string {
-  const lo = Math.max(0, Math.round(effect.lowGain));
-  const hi = Math.max(lo, Math.round(effect.highGain));
+  const lo = Math.max(0, displayLow(effect.lowGain));
+  const hi = Math.max(lo, displayHigh(effect.highGain));
   return lo === hi
     ? `Counted the low end: +${lo} g.`
     : `Counted the low end: +${lo} g. Could be up to +${hi} g.`;

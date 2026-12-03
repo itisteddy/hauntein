@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useReducedMotion } from 'motion/react';
 import * as m from 'motion/react-m';
 import { reactionLine } from '../../domain/reaction';
+import { displayLow } from '../../domain/interval';
 import { STATE_LABEL, REACTION_HEADLINE, REACTION_REMINDER } from '../copy';
 import { useApp } from '../store';
 import { Boo } from './Boo';
@@ -31,7 +32,7 @@ export function ReactionStrip() {
   const reminder =
     e && reaction
       ? e.kind === 'BANISHED_BY_MEAL'
-        ? `The low estimate is now ${Math.round(reaction.lowAfter)} g, past your ${reaction.target} g target.`
+        ? `The low estimate is now ${displayLow(reaction.lowAfter)} g, past your ${reaction.target} g target.`
         : REACTION_REMINDER
       : '';
   const changeText = e

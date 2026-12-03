@@ -12,6 +12,7 @@ import {
   type TrailDayStatus,
   type WeekSummary as WeekSummaryData,
 } from '../domain/cycle';
+import { display } from '../domain/interval';
 import { gapCopy } from '../domain/gapCopy';
 import { eatenForDay, ghostState, type GhostState, type LocalDate } from '../domain/ghost';
 import { toDayLogs } from '../domain/model';
@@ -87,15 +88,10 @@ function TrailIcon({ status }: { status: TrailDayStatus }) {
   );
 }
 
-const grams = (n: number) => `${Math.round(n)}`;
-
 function dayDetail(day: TrailDay, target: number): string {
   if (day.status === 'AHEAD') return 'Still to come.';
   if (day.status === 'NOT_LOGGED') return 'No meals logged this day.';
-  const range =
-    Math.round(day.eaten.lo) === Math.round(day.eaten.hi)
-      ? `${grams(day.eaten.lo)} g`
-      : `${grams(day.eaten.lo)}–${grams(day.eaten.hi)} g`;
+  const range = display(day.eaten);
   const copy = gapCopy(target, day.eaten);
   return `Logged ${range}. ${copy.headline}. ${copy.detail}`;
 }

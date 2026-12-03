@@ -2,7 +2,7 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { gap } from '../../src/domain/ghost';
 import { gapCopy } from '../../src/domain/gapCopy';
-import { add, interval } from '../../src/domain/interval';
+import { add, displayHigh, interval } from '../../src/domain/interval';
 import { mealEffect } from '../../src/domain/reaction';
 import { intervalArb } from '../support/arb';
 
@@ -70,7 +70,7 @@ describe('gapCopy properties', () => {
         if (c.state === 'HAUNTING') {
           const g = gap(t, eaten);
           const nums = c.headline.match(/\d+/g)!.map(Number);
-          const hi = Math.round(g.hi);
+          const hi = displayHigh(g.hi);
           if (hi > 0) expect(nums[nums.length - 1]).toBe(hi);
         }
         if (c.state === 'LINGERING') expect(c.headline).toMatch(/inside the range/);

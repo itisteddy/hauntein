@@ -94,15 +94,15 @@ Spec first. Tasks 6.1 onward are implementation and are not started. No new netw
     - _Requirements: 19.5, 19.6_
   - [x] 14.6 Add a `docs/kiro-log.md` entry for R-J, stating only what was run.
     - _Requirements: 19.1–19.7_
-- [ ] 15. Displayed ranges contain the exact range (R-K)
-  - [ ] 15.1 Route `reaction.ts`, `gapCopy.ts`, `mathCopy.ts`, `GhostWeek.tsx` and `ReactionStrip.tsx` through `display` and `displayLow`; remove any local rounding. Depends on nutrition-engine task 6.1.
+- [x] 15. Displayed ranges contain the exact range (R-K)
+  - [x] 15.1 Route `reaction.ts`, `gapCopy.ts`, `mathCopy.ts`, `GhostWeek.tsx` and `ReactionStrip.tsx` through `display` and `displayLow`; remove any local rounding. Depends on nutrition-engine task 6.1.
     - _Requirements: 20.1–20.5_
-  - [ ] 15.2 Make "at or past the target" copy depend on the ghost state, and add unit tests that no screen string prints a floored low end at or above the target without Banished.
+  - [x] 15.2 Make "at or past the target" copy depend on the ghost state, and add unit tests that no screen string prints a floored low end at or above the target without Banished.
     - _Requirements: 20.3, 20.4_
-  - [ ] 15.3 Add a unit test that fails on `Math.round` or `toFixed` in gram formatting under `src/ui` and `src/domain`.
+  - [x] 15.3 Add a unit test that fails on `Math.round` or `toFixed` in gram formatting under `src/ui` and `src/domain`.
     - _Requirements: 20.5_
-  - [ ] 15.4 Update every affected Playwright assertion (Demo Mode samples, reactions, week trail, math panel, gap wording) at 390×844 and 1280×800, deriving expected values from fixtures and the rule.
+  - [x] 15.4 Update every affected Playwright assertion (Demo Mode samples, reactions, week trail, math panel, gap wording) at 390×844 and 1280×800, deriving expected values from fixtures and the rule.
     - _Requirements: 20.6_
-  - [ ] 15.5 Run `npm run check`, `npm run build` and the full Playwright suite, and add a `docs/kiro-log.md` entry stating only what was run.
+  - [x] 15.5 Run `npm run check`, `npm run build` and the full Playwright suite, and add a `docs/kiro-log.md` entry stating only what was run.
     - _Requirements: 20.1–20.6_
 

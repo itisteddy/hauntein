@@ -3,6 +3,8 @@ import {
   add,
   contains,
   display,
+  displayHigh,
+  displayLow,
   fogLevel,
   interval,
   scale,
@@ -61,18 +63,33 @@ describe('contains / width / fogLevel', () => {
 describe('display', () => {
   it('shows a single number when rounded bounds match', () => {
     expect(display(interval(20, 20))).toBe('20 g');
-    expect(display(interval(19.6, 20.4))).toBe('20 g');
+    expect(display(interval(19.6, 20.4))).toBe('19–21 g');
+    expect(display(interval(20, 20.5))).toBe('20–21 g');
   });
   it('shows a range otherwise', () => {
     expect(display(interval(18, 27))).toBe('18–27 g');
-    expect(display(interval(17.6, 26.5))).toBe('18–27 g');
+    expect(display(interval(17.6, 26.5))).toBe('17–27 g');
   });
   it('handles zero', () => {
     expect(display(interval(0, 0))).toBe('0 g');
-    expect(display(interval(0, 0.4))).toBe('0 g');
+    expect(display(interval(0, 0.4))).toBe('0–1 g');
     expect(display(interval(0, 0.6))).toBe('0–1 g');
   });
   it('handles large values', () => {
     expect(display(interval(1234.4, 98765.6))).toBe('1234–98766 g');
+  });
+  it('is a single number only when the exact range is within one gram', () => {
+    expect(display(interval(20.2, 20.9))).toBe('20–21 g');
+    expect(display(interval(20.0, 21.0))).toBe('20–21 g');
+    expect(display(interval(20.3, 20.3))).toBe('20–21 g');
+  });
+  it('ignores float noise on a high end but never lifts a low end', () => {
+    const noisy = (0.1 + 0.2) * 100; // 30.000000000000004
+    expect(noisy).not.toBe(30);
+    expect(displayHigh(noisy)).toBe(30);
+    expect(displayLow(noisy)).toBe(30);
+    expect(displayLow(29.999999999999996)).toBe(29);
+    expect(displayHigh(29.999999999999996)).toBe(30);
+    expect(display(interval(29.5, noisy))).toBe('29–30 g');
   });
 });

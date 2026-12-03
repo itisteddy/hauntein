@@ -88,8 +88,8 @@ Each property is tested with fast-check and names the requirement it validates.
 
 ### Display rounding (R-K)
 
-- `display` in `src/domain/interval.ts` changes from `Math.round` on both ends to `Math.floor(lo)` and `Math.ceil(hi)`. It stays the only rounding path. Floating-point guard: values within 1e-9 of an integer are snapped to it before floor or ceil, so a sum such as 29.999999999999996 does not print "29". The guard is documented in the function and covered by an example test; it does not change stored values.
-- A small `displayLow(lo)` helper (also `floor`) serves the "counted" low-end strings. `reaction.ts`, `gapCopy.ts` and `mathCopy.ts` call these helpers and never call `Math.round`, `toFixed` or their own floor.
+- `display` in `src/domain/interval.ts` changes from `Math.round` on both ends to `Math.floor(lo)` and `Math.ceil(hi)`. It stays the only rounding path. Floating-point guard (as built): a high end within 1e-9 above an integer counts as that integer before `ceil`, so 30.000000000000004 prints 30, not 31. A low end is never snapped: `ghostState` compares the exact low end, so 29.999999999999996 against 30 g is Lingering and prints 29, which keeps the printed low end and the ghost in agreement (Property 14). Covered by example tests; stored values are unchanged.
+- `displayLow(lo)` (floor) and `displayHigh(hi)` (ceil with the guard) are exported helpers serves the "counted" low-end strings. `reaction.ts`, `gapCopy.ts` and `mathCopy.ts` call these helpers and never call `Math.round`, `toFixed` or their own floor.
 - Domain math, thresholds and `ghostState` are untouched. Only strings change.
 - Example: exact 33.8 against target 34 prints "33 g" and is Lingering; exact 34.0 prints "34 g" and is Banished. Because the target is an integer, a floored low end at or above it always means the exact low end is too.
 - The user-weighed exception in tightening is unaffected (it changes values, not display).

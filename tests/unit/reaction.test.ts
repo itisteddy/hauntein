@@ -43,9 +43,12 @@ describe('reactionLine', () => {
       'Counted the low end: +32 g. Could be up to +48 g.',
     );
   });
-  it('shows one figure when both round the same', () => {
-    expect(reactionLine({ lowGain: 20.2, highGain: 19.9 + 0.5 })).toBe(
-      'Counted the low end: +20 g.',
+  it('floors the low gain and ceils the high gain; one figure only within one gram', () => {
+    expect(reactionLine({ lowGain: 20.2, highGain: 20.4 })).toBe(
+      'Counted the low end: +20 g. Could be up to +21 g.',
+    );
+    expect(reactionLine({ lowGain: 20.9, highGain: 32.1 })).toBe(
+      'Counted the low end: +20 g. Could be up to +33 g.',
     );
     expect(reactionLine({ lowGain: 12, highGain: 12 })).toBe('Counted the low end: +12 g.');
   });
@@ -67,11 +70,11 @@ describe('gapCopy', () => {
   it('haunting: "About N–M g to go" from gap.lo and gap.hi', () => {
     expect(gapCopy(100, iv(40, 70)).headline).toBe('About 30–60 g to go');
     expect(gapCopy(100, iv(0, 0)).headline).toBe('About 100 g to go');
-    expect(gapCopy(100, iv(40, 40.4)).headline).toBe('About 60 g to go');
+    expect(gapCopy(100, iv(40, 40.4)).headline).toBe('About 59–60 g to go');
   });
   it('never starts a range at 0', () => {
-    expect(gapCopy(100, iv(99.8, 99.9)).headline).toBe('Less than 1 g to go');
+    expect(gapCopy(100, iv(99.8, 99.9)).headline).toBe('Up to 1 g to go');
     expect(gapCopy(100, iv(50, 99.7)).headline).toBe('Up to 50 g to go');
-    expect(gapCopy(100, iv(0.1, 0.2)).headline).toBe('About 100 g to go');
+    expect(gapCopy(100, iv(0.1, 0.2)).headline).toBe('About 99–100 g to go');
   });
 });

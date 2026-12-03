@@ -1,4 +1,4 @@
-import { add, display, scale, type Interval } from './interval';
+import { add, display, displayLow, scale, type Interval } from './interval';
 
 /** One item of a meal as the arithmetic panel sees it. `per100g` is absent when USDA has no match. */
 export interface MathItem {
@@ -51,6 +51,6 @@ export function mathRows(items: readonly MathItem[]): MathCopy {
   return {
     rows,
     total: { ...total, text: `Meal total: ${display(total)}` },
-    lowLine: `The low end, ${Math.round(total.lo)} g, is what counts toward your target.`,
+    lowLine: `The low end, ${displayLow(total.lo)} g, is what counts toward your target.`,
   };
 }

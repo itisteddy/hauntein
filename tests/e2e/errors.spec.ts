@@ -43,7 +43,7 @@ test.describe('error states (live mode, no keys or failing network)', () => {
     await expect(page.getByRole('region', { name: 'Logged today' })).toContainText(
       'Lentils, boiled',
     );
-    await expect(page.getByTestId('eaten')).toContainText('18 g'); // 200 g × 9.02 g per 100 g
+    await expect(page.getByTestId('eaten')).toContainText('18–19 g'); // 200 g × 9.02 g per 100 g
   });
 
   test('"Try Demo Mode" from the error opens Demo Mode', async ({ page, guard }) => {

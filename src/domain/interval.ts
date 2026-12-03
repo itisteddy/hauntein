@@ -59,9 +59,31 @@ export function fogLevel(a: Interval): number {
   return Math.min(1, Math.max(0, f));
 }
 
-/** Whole-gram display: "20 g" when the rounded bounds match, otherwise "18–27 g". */
+/** Float noise below this (grams) is ignored when rounding a high end up. */
+const NOISE = 1e-9;
+
+/**
+ * Whole grams for a low end or a counted low end: floor, with no snap. `ghostState` compares the
+ * exact low end, so 33.99999999999999 against 34 g is Lingering and must print 33, and
+ * 34.00000000000001 prints 34. A floored low end at or above an integer target is always Banished.
+ */
+export function displayLow(lo: number): number {
+  return Math.floor(lo);
+}
+
+/**
+ * Whole grams for a high end: ceil. A value within 1e-9 above an integer (34.00000000000001 from
+ * multiplication noise) counts as that integer, so it prints 34 and not 35. A high end is never
+ * compared with a target to decide a state, so this cannot disagree with the ghost.
+ */
+export function displayHigh(hi: number): number {
+  const r = Math.round(hi);
+  return hi > r && hi - r < NOISE ? r : Math.ceil(hi);
+}
+
+/** Whole-gram display that contains the exact range: "20 g" when floor(lo) = ceil(hi), else "18–27 g". */
 export function display(a: Interval): string {
-  const lo = Math.round(a.lo);
-  const hi = Math.round(a.hi);
+  const lo = displayLow(a.lo);
+  const hi = displayHigh(a.hi);
   return lo === hi ? `${lo} g` : `${lo}–${hi} g`;
 }

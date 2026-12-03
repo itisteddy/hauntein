@@ -38,13 +38,13 @@ Run this spec first, after the Vite + TypeScript scaffold exists (task 1). Tasks
   - [x] 5.2 Write property tests for Properties 8 and 9, plus unit tests for `gap.hi = 0` and an empty allowed list.
     - _Requirements: 7.1–7.5_
 
-- [ ] 6. Displayed ranges contain the exact range (R-K)
-  - [ ] 6.1 Change `display` in `src/domain/interval.ts` to floor the low end and ceil the high end (with the 1e-9 snap), add `displayLow`, and keep it the only rounding path.
+- [x] 6. Displayed ranges contain the exact range (R-K)
+  - [x] 6.1 Change `display` in `src/domain/interval.ts` to floor the low end and ceil the high end (with the 1e-9 snap), add `displayLow`, and keep it the only rounding path.
     - _Requirements: 8.1–8.4_
-  - [ ] 6.2 Update Property 11 to the revised form (contains the exact range, at most 1 g wider per side, single value iff `floor(lo) = ceil(hi)`) without reducing runs or narrowing generators, and add Property 14 (Banished and the printed low end, integer targets). Tag both.
+  - [x] 6.2 Update Property 11 to the revised form (contains the exact range, at most 1 g wider per side, single value iff `floor(lo) = ceil(hi)`) without reducing runs or narrowing generators, and add Property 14 (Banished and the printed low end, integer targets). Tag both.
     - _Requirements: 8.1, 8.2, 8.4, 8.5_
-  - [ ] 6.3 Add unit tests: 33.8 against 34 prints "33 g" and is Lingering; exact 34.0 prints "34 g" and is Banished; one-gram-wide and zero-width ranges; the floating-point snap. Update `tests/unit/lowend-honesty.test.ts` where its printed values change.
+  - [x] 6.3 Add unit tests: 33.8 against 34 prints "33 g" and is Lingering; exact 34.0 prints "34 g" and is Banished; one-gram-wide and zero-width ranges; the floating-point snap. Update `tests/unit/lowend-honesty.test.ts` where its printed values change.
     - _Requirements: 8.2–8.5_
-  - [ ] 6.4 Run `npm run check` and log the result in `docs/kiro-log.md`. Note in the log why Property 11 changed.
+  - [x] 6.4 Run `npm run check` and log the result in `docs/kiro-log.md`. Note in the log why Property 11 changed.
     - _Requirements: 8.1–8.5_
 

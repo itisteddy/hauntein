@@ -4,12 +4,15 @@ import {
   add,
   contains,
   display,
+  displayHigh,
+  displayLow,
   fogLevel,
   scale,
   sum,
   width,
   interval,
 } from '../../src/domain/interval';
+import { ghostState } from '../../src/domain/ghost';
 import { tighten } from '../../src/domain/tighten';
 import { intervalArb } from '../support/arb';
 
@@ -103,19 +106,37 @@ describe('interval properties', () => {
     );
   });
 
-  // Feature: nutrition-engine, Property 11: Display rounding — Validates: 5.2
-  it('Property 11: display uses whole grams, a single value iff the rounded bounds match', () => {
+  // Feature: nutrition-engine, Property 11: Display rounding (revised by R-K) — Validates: 5.2, 8.1, 8.2
+  it('Property 11: display contains the exact range, at most 1 g wider per side, single value iff floor(lo) = ceil(hi)', () => {
     fc.assert(
       fc.property(intervalArb(), (a) => {
-        const lo = Math.round(a.lo);
-        const hi = Math.round(a.hi);
-        expect(lo).toBeLessThanOrEqual(hi);
         const text = display(a);
         const single = /^(\d+) g$/.exec(text);
         const range = /^(\d+)–(\d+) g$/.exec(text);
         expect(single !== null || range !== null).toBe(true);
-        if (lo === hi) expect(single?.[1]).toBe(String(lo));
-        else expect([range?.[1], range?.[2]]).toEqual([String(lo), String(hi)]);
+        const lo = Number(single ? single[1] : range![1]);
+        const hi = Number(single ? single[1] : range![2]);
+        expect(Number.isInteger(lo) && Number.isInteger(hi)).toBe(true);
+        expect(lo).toBeLessThanOrEqual(hi);
+        expect(lo).toBeLessThanOrEqual(a.lo);
+        expect(hi).toBeGreaterThanOrEqual(a.hi - EPS);
+        expect(a.lo - lo).toBeLessThan(1);
+        expect(hi - a.hi).toBeLessThan(1 + EPS);
+        expect(single !== null).toBe(lo === hi);
+        expect(lo).toBe(displayLow(a.lo));
+        expect(hi).toBe(displayHigh(a.hi));
+      }),
+      RUNS,
+    );
+  });
+
+  // Feature: nutrition-engine, Property 14: Banished and the printed low end — Validates: 8.4, 8.5
+  it('Property 14: with an integer target, Banished iff the printed low end reaches it', () => {
+    fc.assert(
+      fc.property(intervalArb(500), fc.integer({ min: 20, max: 250 }), (eaten, t) => {
+        expect(ghostState(t, eaten) === 'BANISHED').toBe(eaten.lo >= t);
+        if (ghostState(t, eaten) === 'BANISHED') expect(displayLow(eaten.lo)).toBeGreaterThanOrEqual(t);
+        if (displayLow(eaten.lo) >= t) expect(ghostState(t, eaten)).toBe('BANISHED');
       }),
       RUNS,
     );

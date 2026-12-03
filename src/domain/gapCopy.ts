@@ -1,5 +1,5 @@
 import { gap as gapOf, ghostState, type GhostState } from './ghost';
-import type { Interval } from './interval';
+import { displayHigh, displayLow, type Interval } from './interval';
 
 export interface GapCopy {
   state: GhostState;
@@ -9,9 +9,9 @@ export interface GapCopy {
   detail: string;
 }
 
-/** Whole grams for display. A positive amount that rounds to 0 is reported as "less than 1 g". */
+/** Whole grams for display, rounded up (it is the high end of the gap). Zero reads "less than 1 g". */
 function shortfall(grams: number): string {
-  const n = Math.round(grams);
+  const n = displayHigh(grams);
   return n === 0 ? 'less than 1 g' : `${n} g`;
 }
 
@@ -36,8 +36,8 @@ export function gapCopy(target: number, eaten: Interval): GapCopy {
     };
   }
   const g = gapOf(target, eaten);
-  const lo = Math.round(g.lo);
-  const hi = Math.round(g.hi);
+  const lo = displayLow(g.lo);
+  const hi = displayHigh(g.hi);
   const headline =
     hi === 0
       ? 'Less than 1 g to go'
