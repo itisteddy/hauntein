@@ -111,7 +111,7 @@ When a cap is reached, `/api/vision` answers 429 `DAILY_LIMIT` and the app offer
 | USDA MCP server and Kiro power                                       | Built. The repo's `verifyFoodList` was run against the live API from an operator-side script. The MCP server was not exercised through the Kiro IDE and the power was not installed in the IDE |
 | Deploy                                                               | Done on Netlify (free plan) from `main`, not through a Kiro Netlify power                                                      |
 
-Tests: `npm run check` runs 297 unit and property tests. Playwright runs 264 tests (132 at each of 1280x800 and 390x844); they pass locally and passed 264/264 against the live site twice in a row on December 2, 2026 after the error-copy pass. Live mobile Lighthouse on `/` and `/?demo=1`: 100 for performance, accessibility, best practices and SEO.
+Tests: `npm run check` runs 317 unit and property tests; Playwright runs 266 tests (133 at each of 1280x800 and 390x844); they pass locally and passed 266/266 against the live site twice in a row on December 2, 2026 after the rounding fix. Live mobile Lighthouse on `/` and `/?demo=1`: 100 for performance, accessibility, best practices and SEO.
 
 -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | Onboarding, disclaimer, target limits, kidney path                   | Done, covered by e2e tests                                                               |
