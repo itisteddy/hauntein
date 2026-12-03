@@ -11,6 +11,9 @@ const MESSAGES: Record<ErrorCode, string> = {
   METHOD_NOT_ALLOWED: "The spirits couldn't make sense of that request. Add the meal by hand?",
   TOO_LARGE: 'That photo is too large to send. Try a closer shot, or add it by hand.',
   RATE_LIMITED: 'The spirits need a short rest. Try again in a moment, or add the meal by hand.',
+  DAILY_LIMIT: 'Boo has read all the photos for now. Add the meal by hand, or try Demo Mode.',
+  CAP_UNAVAILABLE:
+    'Boo cannot count the photos right now, so the reader is resting. Add the meal by hand, or try Demo Mode.',
   NO_FOOD: "The spirits couldn't find food in this photo. Try more light, or add it by hand?",
   VISION_SCHEMA: "The spirits couldn't read this plate. Try more light, or add it by hand?",
   VISION_UPSTREAM: 'The photo reader is resting. Try again, or add the meal by hand.',
@@ -25,6 +28,8 @@ const FALLBACKS: Record<ErrorCode, Fallback[]> = {
   METHOD_NOT_ALLOWED: ['manual'],
   TOO_LARGE: ['manual'],
   RATE_LIMITED: ['manual'],
+  DAILY_LIMIT: ['manual', 'demo'],
+  CAP_UNAVAILABLE: ['manual', 'demo'],
   NO_FOOD: ['manual'],
   VISION_SCHEMA: ['manual'],
   VISION_UPSTREAM: ['manual'],

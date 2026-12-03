@@ -4,7 +4,8 @@
  * template placeholders, or anything containing whitespace or shorter than 8 characters.
  * Never log the value.
  */
-const PLACEHOLDER = /^(undefined|null|false|true|none|changeme|change[-_ ]?me|todo|xxx+|your[-_ ].*|<.*>|\$\{.*\})$/i;
+const PLACEHOLDER =
+  /^(undefined|null|false|true|none|changeme|change[-_ ]?me|todo|xxx+|your[-_ ].*|<.*>|\$\{.*\})$/i;
 
 export function readApiKey(env: Record<string, string | undefined>, name: string): string | null {
   const raw = env[name];

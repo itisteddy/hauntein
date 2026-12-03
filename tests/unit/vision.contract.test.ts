@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { handleVision, resolveModel, GEMINI_MODEL, type VisionDeps } from '../../netlify/functions/vision';
+import {
+  handleVision,
+  resolveModel,
+  GEMINI_MODEL,
+  type VisionDeps,
+} from '../../netlify/functions/vision';
 import { createRateLimiter } from '../../netlify/functions/lib/rate-limit';
 import { MAX_IMAGE_BYTES } from '../../src/services/contracts';
+import { createMemoryCapStore, type CapStore } from '../../netlify/functions/lib/caps';
 import { fixture } from '../support/http';
 
 const FAKE_KEY = 'fake-key';
@@ -41,6 +47,8 @@ function deps(generate: VisionDeps['generate'], over: Partial<VisionDeps> = {}):
     limiter: createRateLimiter({ max: 20, windowMs: 600_000, now: () => 0 }),
     sleep: async () => {},
     random: () => 0,
+    capStore: createMemoryCapStore(),
+    now: () => Date.UTC(2026, 0, 15, 12),
     ...over,
   };
 }
@@ -88,7 +96,10 @@ describe('vision function contract', () => {
     }
     expect(resolveModel({})).toBe(GEMINI_MODEL);
     const f = queueGenerate(fixture('gemini/ok.json'));
-    await handleVision(photo(), deps(f.fn, { env: { GEMINI_API_KEY: FAKE_KEY, VISION_MODEL: 'gemini-x.1' } }));
+    await handleVision(
+      photo(),
+      deps(f.fn, { env: { GEMINI_API_KEY: FAKE_KEY, VISION_MODEL: 'gemini-x.1' } }),
+    );
     expect(f.calls[0].model).toBe('gemini-x.1');
   });
 
@@ -103,20 +114,14 @@ describe('vision function contract', () => {
   });
 
   it('retries once on a schema failure, then succeeds (3.4)', async () => {
-    const f = queueGenerate(
-      fixture('gemini/bad-schema.json'),
-      fixture('gemini/ok.json'),
-    );
+    const f = queueGenerate(fixture('gemini/bad-schema.json'), fixture('gemini/ok.json'));
     const res = await handleVision(photo(), deps(f.fn));
     expect(res.status).toBe(200);
     expect(f.calls).toHaveLength(2);
   });
 
   it('returns VISION_SCHEMA after two schema failures, including non-JSON text', async () => {
-    const f = queueGenerate(
-      fixture('gemini/not-json.json'),
-      fixture('gemini/bad-schema.json'),
-    );
+    const f = queueGenerate(fixture('gemini/not-json.json'), fixture('gemini/bad-schema.json'));
     const res = await handleVision(photo(), deps(f.fn));
     expect(res.status).toBe(502);
     expect(await code(res)).toBe('VISION_SCHEMA');
@@ -164,15 +169,18 @@ describe('vision function contract', () => {
     ['whitespace-only', { GEMINI_API_KEY: '   \t\n' }],
     ['literal undefined', { GEMINI_API_KEY: 'undefined' }],
     ['placeholder', { GEMINI_API_KEY: 'your_key_here' }],
-  ])('returns 503 NOT_CONFIGURED with no upstream call for a %s key and a valid body', async (_n, env) => {
-    const f = queueGenerate(fixture('gemini/ok.json'));
-    const res = await handleVision(photo(), deps(f.fn, { env }));
-    expect(res.status).toBe(503);
-    expect(await code(res)).toBe('NOT_CONFIGURED');
-    expect(f.calls).toHaveLength(0);
-    const bad = await handleVision(post('{nope'), deps(f.fn, { env }));
-    expect(bad.status).toBe(503);
-  });
+  ])(
+    'returns 503 NOT_CONFIGURED with no upstream call for a %s key and a valid body',
+    async (_n, env) => {
+      const f = queueGenerate(fixture('gemini/ok.json'));
+      const res = await handleVision(photo(), deps(f.fn, { env }));
+      expect(res.status).toBe(503);
+      expect(await code(res)).toBe('NOT_CONFIGURED');
+      expect(f.calls).toHaveLength(0);
+      const bad = await handleVision(post('{nope'), deps(f.fn, { env }));
+      expect(bad.status).toBe(503);
+    },
+  );
 
   it('rejects non-POST, bad JSON and bad shapes', async () => {
     const f = queueGenerate();
@@ -205,7 +213,10 @@ describe('vision function contract', () => {
     let t = 0;
     const limiter = createRateLimiter({ max: 20, windowMs: 600_000, now: () => t });
     const f = queueGenerate(...Array.from({ length: 25 }, () => fixture('gemini/ok.json')));
-    const d = deps(f.fn, { limiter });
+    const d = deps(f.fn, {
+      limiter,
+      env: { GEMINI_API_KEY: FAKE_KEY, VISION_IP_DAILY_CAP: '100', VISION_DAILY_CAP: '100' },
+    });
     for (let i = 0; i < 20; i++) expect((await handleVision(photo(), d)).status).toBe(200);
     const limited = await handleVision(photo(), d);
     expect(limited.status).toBe(429);
@@ -218,5 +229,94 @@ describe('vision function contract', () => {
     // After the window passes the first IP may call again.
     t = 600_000;
     expect((await handleVision(photo(), d)).status).toBe(200);
+  });
+});
+
+/** A store that records every call. */
+function spyStore(inner: CapStore = createMemoryCapStore()) {
+  const calls: string[] = [];
+  const store: CapStore = {
+    get: (k) => (calls.push('get'), inner.get(k)),
+    set: (k, c, e) => (calls.push('set'), inner.set(k, c, e)),
+  };
+  return { store, calls };
+}
+
+describe('vision usage caps', () => {
+  const ok = () =>
+    queueGenerate(
+      fixture('gemini/ok.json'),
+      fixture('gemini/ok.json'),
+      fixture('gemini/ok.json'),
+      fixture('gemini/ok.json'),
+    );
+
+  it('returns 429 DAILY_LIMIT with retryAfter and header, and no model call, once the per-IP cap is used', async () => {
+    const f = ok();
+    const d = deps(f.fn);
+    for (let i = 0; i < 3; i++) expect((await handleVision(photo(), d)).status).toBe(200);
+    const res = await handleVision(photo(), d);
+    expect(res.status).toBe(429);
+    const body = (await res.json()) as {
+      error: { code: string; retryAfter: number; message: string };
+    };
+    expect(body.error.code).toBe('DAILY_LIMIT');
+    expect(body.error.retryAfter).toBe(12 * 3600);
+    expect(res.headers.get('retry-after')).toBe(String(12 * 3600));
+    expect(JSON.stringify(body)).not.toMatch(/\b3\b|ip|month/i);
+    expect(f.calls).toHaveLength(3);
+  });
+
+  it('fails closed with 503 CAP_UNAVAILABLE and no model call when the store throws', async () => {
+    const f = ok();
+    const store: CapStore = {
+      get: async () => {
+        throw new Error('blobs down');
+      },
+      set: async () => true,
+    };
+    const res = await handleVision(photo(), deps(f.fn, { capStore: store }));
+    expect(res.status).toBe(503);
+    expect(await code(res)).toBe('CAP_UNAVAILABLE');
+    expect(f.calls).toHaveLength(0);
+  });
+
+  it('fails closed when conflicts exhaust the retries', async () => {
+    const f = ok();
+    const store: CapStore = { get: async () => ({ count: 0, etag: 'a' }), set: async () => false };
+    const res = await handleVision(photo(), deps(f.fn, { capStore: store }));
+    expect(res.status).toBe(503);
+    expect(await code(res)).toBe('CAP_UNAVAILABLE');
+    expect(f.calls).toHaveLength(0);
+  });
+
+  it('does not touch the store for 405, NOT_CONFIGURED, 400 or 413', async () => {
+    const f = ok();
+    const s = spyStore();
+    const d = deps(f.fn, { capStore: s.store });
+    await handleVision(new Request('http://x/api/vision'), d);
+    await handleVision(photo(), { ...d, env: {} });
+    await handleVision(post('not json'), d);
+    await handleVision(post({ image: 1 }), d);
+    await handleVision(post({ image: b64(MAX_IMAGE_BYTES + 10), mimeType: 'image/jpeg' }), d);
+    expect(s.calls).toEqual([]);
+    expect(f.calls).toHaveLength(0);
+  });
+
+  it('the override header lowers the limit (0 always denies) and never raises it', async () => {
+    const f = ok();
+    const d = deps(f.fn);
+    const withHeader = (v: string) =>
+      new Request('http://x/api/vision', {
+        method: 'POST',
+        headers: { 'x-nf-client-connection-ip': '2.2.2.2', 'x-hauntein-cap-override': v },
+        body: JSON.stringify({ image: b64(1000), mimeType: 'image/jpeg' }),
+      });
+    expect((await handleVision(withHeader('0'), d)).status).toBe(429);
+    expect(f.calls).toHaveLength(0);
+    expect((await handleVision(withHeader('999'), d)).status).toBe(200);
+    expect((await handleVision(withHeader('abc'), d)).status).toBe(200);
+    expect((await handleVision(withHeader('-1'), d)).status).toBe(200);
+    expect((await handleVision(withHeader('999'), d)).status).toBe(429); // default per-IP cap of 3 still holds
   });
 });

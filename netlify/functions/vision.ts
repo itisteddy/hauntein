@@ -7,6 +7,14 @@ import {
   visionRequestSchema,
 } from '../../src/services/contracts';
 import { readApiKey, runtimeEnv } from './lib/env';
+import {
+  applyOverride,
+  CAP_OVERRIDE_HEADER,
+  createBlobsCapStore,
+  reserve,
+  resolveCaps,
+  type CapStore,
+} from './lib/caps';
 import { clientIp, errorResponse, json } from './lib/http';
 import { createRateLimiter, type RateLimiter } from './lib/rate-limit';
 
@@ -62,6 +70,10 @@ export interface VisionDeps {
   limiter: RateLimiter;
   sleep: (ms: number) => Promise<void>;
   random: () => number;
+  /** Usage-cap counters. Injectable so tests never touch Blobs. */
+  capStore: CapStore;
+  /** Clock in epoch ms, for the UTC day and month cap windows. */
+  now: () => number;
 }
 
 class UpstreamError extends Error {
@@ -84,7 +96,9 @@ function base64Bytes(b64: string): number {
 async function callGemini(deps: VisionDeps, image: string, mimeType: string): Promise<string> {
   const request: GenerateContentParameters = {
     model: resolveModel(deps.env),
-    contents: [{ role: 'user', parts: [{ text: PROMPT }, { inlineData: { mimeType, data: image } }] }],
+    contents: [
+      { role: 'user', parts: [{ text: PROMPT }, { inlineData: { mimeType, data: image } }] },
+    ],
     config: {
       responseMimeType: 'application/json',
       responseSchema: GEMINI_RESPONSE_SCHEMA as unknown as Record<string, unknown>,
@@ -152,6 +166,29 @@ export async function handleVision(req: Request, deps: VisionDeps): Promise<Resp
     return errorResponse(413, 'TOO_LARGE', 'That photo is too large.');
   }
 
+  // Reserve a slot before the paid call. Fail closed: any store problem means no Gemini call.
+  // The test-only override header can only lower the limits (see lib/caps.ts).
+  const limits = applyOverride(resolveCaps(deps.env), req.headers.get(CAP_OVERRIDE_HEADER));
+  let reservation;
+  try {
+    reservation = await reserve(deps.capStore, clientIp(req), deps.now(), limits);
+  } catch (e) {
+    console.error('vision: cap store unavailable', e instanceof Error ? e.name : 'error');
+    return errorResponse(
+      503,
+      'CAP_UNAVAILABLE',
+      'Boo cannot count the photos right now, so the reader is resting. Add the meal by hand, or try Demo Mode.',
+    );
+  }
+  if (!reservation.ok) {
+    return errorResponse(
+      429,
+      'DAILY_LIMIT',
+      'Boo has read all the photos for now. Add the meal by hand, or try Demo Mode.',
+      reservation.retryAfter,
+    );
+  }
+
   for (let schemaAttempt = 0; schemaAttempt < 2; schemaAttempt++) {
     let raw: string;
     try {
@@ -181,6 +218,8 @@ const defaultDeps: VisionDeps = {
   limiter: createRateLimiter({ ...RATE_LIMIT, now: Date.now }),
   sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
   random: Math.random,
+  capStore: createBlobsCapStore(),
+  now: Date.now,
 };
 
 export default (req: Request): Promise<Response> => handleVision(req, defaultDeps);

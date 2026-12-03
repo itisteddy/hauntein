@@ -78,6 +78,7 @@ Copy `.env.example` to `.env` and fill in the names you need. These variables ar
 
 - `GEMINI_API_KEY` enables `/api/vision` (photo analysis). On Netlify Free, the Netlify AI Gateway supplies `GEMINI_API_KEY` and `GOOGLE_GEMINI_BASE_URL` automatically at runtime, so do not set them there. Set your own Gemini key locally only.
 - `VISION_MODEL` (optional) overrides the default vision model, `gemini-3.1-flash-lite`.
+- `VISION_IP_DAILY_CAP` (default 3), `VISION_DAILY_CAP` (default 20) and `VISION_MONTHLY_CAP` (default 300) are optional caps on photo reads: per client per UTC day, all clients per UTC day, and all clients per UTC month. Counters live in Netlify Blobs. If they cannot be read or written, photo reading stays off (fail closed). Invalid values fall back to the defaults, and no value above 1000 is used.
 - `FDC_API_KEY` enables `/api/fdc` (USDA food search) and the development-time `usda-fdc-mcp` server.
 
 Without them, the functions answer `NOT_CONFIGURED` and the app offers Demo Mode or manual entry instead. Demo Mode (`?demo=1`) never calls either function. Never commit `.env`. USDA deactivates keys that appear in public repositories.
