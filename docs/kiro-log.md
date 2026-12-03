@@ -212,3 +212,11 @@ All application code, tests and spec checkbox updates were written by Kiro CLI 3
 - `Review.tsx`: "How this range is made" now sits right under the item list, before "Add a food by hand" and the Log button. Still collapsed by default.
 - `netlify.toml`: removed `bluetooth=()` and `interest-cohort=()` from Permissions-Policy. No test asserted the old value.
 - Tests: `reaction.spec.ts` (before→after, text width, Dismiss size, no overflow, axe, reduced-motion fog), `trust.spec.ts` (explainer before the Log button and the manual form in DOM order). No network calls, no food data edited, not deployed.
+
+
+### Step 7: CSP eval issue (Lighthouse best-practices 96 → 100)
+
+- Cause: zod v4 probes JIT support with `Function('')`. Our CSP (`script-src 'self'`) blocks it, and Chrome logs a `ContentSecurityPolicyIssue` (`kEvalViolation`) on every load.
+- Fix without loosening the CSP: `src/zodConfig.ts` calls `z.config({ jitless: true })` and is the first import in `src/main.tsx`. Netlify functions run in Node where the CSP does not apply, so they are unchanged.
+- Test: `tests/e2e/csp.spec.ts` (both viewports) attaches a CDP session with `Audits` enabled, loads `/` and `/?demo=1`, walks Today → Ghost Week → Settings, and applies the netlify.toml CSP to documents (`vite preview` sends none; without this the test passed even without the fix) and asserts no `ContentSecurityPolicyIssue`, no `securitypolicyviolation` events and no CSP console messages.
+- No network calls added, no food data touched, not deployed.
