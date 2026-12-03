@@ -16,6 +16,7 @@ This project is being built for **Kiroween 2026**, in the **Frankenstein** categ
 
 - **Who it's for:** adults on GLP-1 medication who want to see their protein intake as an honest range, especially when appetite is smaller.
 - **What's different:** the vision model only names foods and estimates a portion _range_. Every protein gram comes from USDA FoodData Central. The day is an interval. The ghost is Banished only when even the low estimate meets the target.
+- **The honesty mechanic, in one paragraph:** Gemini only names the food and a portion range. It never supplies protein. The grams come from the curated list or USDA FoodData Central, every total is shown as a range, and Boo is Banished only when the low end of that range reaches your target. Meal review has a "Why you can trust this number" note that says the same thing.
 - **Gap closers:** 1–3 foods from a curated, USDA-verified list, sized so the low end still covers the remaining gap when that's possible.
 - **Ghost Week:** a 7-day ring anchored to the user's injection weekday (never a dose amount), adapted from their own logs.
 - **Try it:** [FILL AFTER DEPLOY] `https://[host]/?demo=1` — no login, no API key.

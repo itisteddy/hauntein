@@ -103,12 +103,16 @@ test.describe('error states (live mode, no keys or failing network)', () => {
       const err = page.getByTestId('error-state');
       await expect(err).toHaveAttribute('role', 'alert');
       await expect(
-        err.getByRole('heading', { name: 'Boo has read all the photos for now' }),
+        err.getByRole('heading', { name: "Boo's photo allowance is used up" }),
       ).toBeVisible();
       await expect(err).toContainText('Add the meal by hand, or try Demo Mode');
       await expect(err).toContainText('Boo is back with fresh energy in about 5 hours');
       await expect(err).not.toContainText('min');
       await expect(err).not.toContainText("couldn't read this plate");
+      const title = (await err.getByRole('heading').innerText()).trim();
+      const message = (await err.locator('p').first().innerText()).trim();
+      expect(title).not.toBe(message);
+      expect(message).not.toContain(title);
       await expect(err.getByRole('button', { name: 'Try Demo Mode' })).toBeVisible();
       await expect(err.getByRole('button', { name: 'Add by hand' })).toBeVisible();
       await expect(err.getByRole('button', { name: 'Back to Today' })).toBeVisible();
@@ -153,7 +157,7 @@ test.describe('error states (live mode, no keys or failing network)', () => {
       await mockApi(page, 503, 'CAP_UNAVAILABLE');
       await page.getByTestId('photo-input').setInputFiles(PLATE);
       const err = page.getByTestId('error-state');
-      await expect(err).toContainText('Boo cannot count the photos right now');
+      await expect(err).toContainText('Boo lost count of the photos');
       await expect(err.getByRole('button', { name: 'Try again' })).toBeVisible();
       await expect(err.getByRole('button', { name: 'Try Demo Mode' })).toBeVisible();
       await expect(err.getByRole('button', { name: 'Add by hand' })).toBeVisible();

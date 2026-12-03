@@ -201,7 +201,7 @@ function WeekSummaryCard({ summary }: { summary: WeekSummaryData }) {
           {loggedDays === 0 ? (
             <>
               <p className="mt-0" data-testid="week-summary-text">
-                No meals logged this week yet. Boo has nothing to haunt.
+                No meals logged this week yet. Boo is bored and hovering by the door.
               </p>
               <button className="btn primary" onClick={() => go('today')}>
                 Log a meal
@@ -241,7 +241,7 @@ export function GhostWeek() {
             </button>
           }
         >
-          The week view compares each day with the target you choose.
+          Once there's a target, each day gets its own haunting trail.
         </EmptyState>
       </>
     );

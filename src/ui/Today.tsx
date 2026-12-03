@@ -146,7 +146,7 @@ export function Today() {
         >
           {settings.kidneyFlag
             ? "Enter the number from your care team in Settings when you're ready."
-            : 'You can still log meals. The ghost meter appears once you choose a target.'}
+            : 'Log meals now if you like. The ghost meter wafts in once you choose a target.'}
         </EmptyState>
         {snap}
         {mealList}
@@ -168,7 +168,7 @@ export function Today() {
       : state === 'LINGERING'
         ? 'Getting closer. A small protein snack could finish the job.'
         : todaysMeals.length === 0
-          ? 'Nothing logged yet today. Snap a meal, or try one of my ideas below.'
+          ? 'Quiet in here. Snap a meal, or try one of my ideas below.'
           : "Still haunting. Let's add some protein.";
 
   return (
@@ -254,7 +254,8 @@ export function Today() {
 
       {todaysMeals.length === 0 && (
         <EmptyState title="No meals logged yet">
-          Start with a photo, or add a food by hand. Small meals count.
+          The plate is a blank page and I'm all eyes. Snap a photo, or add a food by hand. Small
+          meals count.
         </EmptyState>
       )}
       {snap}

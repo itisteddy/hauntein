@@ -10,7 +10,7 @@ test.describe('today: ghost meter and suggestions', () => {
     await expect(page.getByTestId('to-go')).toHaveText('About 100 g to go');
     await expect(page.getByTestId('boo-fog').first()).toHaveCSS('opacity', '0');
     await expect(
-      page.getByText('Nothing logged yet today. Snap a meal, or try one of my ideas below.'),
+      page.getByText('Quiet in here. Snap a meal, or try one of my ideas below.'),
     ).toBeVisible();
     await expect(page.getByRole('region', { name: 'Logged today' })).toHaveCount(0);
   });

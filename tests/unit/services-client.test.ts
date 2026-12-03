@@ -144,3 +144,15 @@ describe('searchFoods against the function contract', () => {
     expect(await searchFoods('egg', { demo: false, fetch: f.fn })).toEqual(body.matches);
   });
 });
+
+describe('error titles', () => {
+  it('never repeat the title as the message, and DAILY_LIMIT differs', async () => {
+    const { ERROR_CODES } = await import('../../src/services/contracts');
+    const { errorMessage, errorTitle } = await import('../../src/services/errors');
+    for (const code of ERROR_CODES) {
+      expect(errorTitle(code)).not.toBe(errorMessage(code));
+      expect(errorMessage(code)).not.toContain(errorTitle(code));
+    }
+    expect(errorTitle('DAILY_LIMIT')).not.toMatch(/read all the photos/);
+  });
+});

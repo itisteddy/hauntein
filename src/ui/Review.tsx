@@ -4,6 +4,7 @@ import { eatenForDay } from '../domain/ghost';
 import { add, display, scale, sum } from '../domain/interval';
 import { itemProtein, toDayLogs } from '../domain/model';
 import { curatedEntries } from '../data/curated';
+import { errorTitle } from '../services/errors';
 import { fdcSourceUrl, type Match } from '../services/match';
 import { currentPortion, toFoodItem, type DraftItem } from './draft';
 import { BooSays, Boo } from './parts/Boo';
@@ -17,6 +18,29 @@ const SIZES = [
   { id: 'M', label: 'Medium' },
   { id: 'L', label: 'Large' },
 ] as const;
+
+/** Collapsed by default. Native <details> gives Enter/Space, expanded state and focus for free. */
+function TrustExplainer({ photo }: { photo: boolean }) {
+  return (
+    <details className="card trust" data-testid="trust-explainer">
+      <summary className="cursor-pointer font-bold">Why you can trust this number</summary>
+      <ul className="mb-0 mt-2 pl-5">
+        <li>
+          {photo
+            ? 'The photo model only named the food and a portion range (in Demo Mode, a ready-made sample). It never supplies protein.'
+            : 'You chose the foods and portions here. No photo was read for this meal.'}
+        </li>
+        <li>
+          Protein per 100 g comes from the curated list or USDA FoodData Central. Each food shows
+          its source; USDA foods link to the record.
+        </li>
+        <li>The range is always shown, never a single exact number.</li>
+        <li>Only the low end counts toward banishing the ghost. The high end never does.</li>
+        <li>You can change any food or portion before you log the meal.</li>
+      </ul>
+    </details>
+  );
+}
 
 function MatchChip({ match }: { match: Match }) {
   return (
@@ -315,13 +339,7 @@ export function Review() {
       <>
         <h1 className="h1">Meal photo</h1>
         <ErrorState
-          title={
-            e.code === 'DAILY_LIMIT'
-              ? 'Boo has read all the photos for now'
-              : e.code === 'CAP_UNAVAILABLE'
-                ? 'Boo is resting from photos'
-                : "The spirits couldn't read this plate"
-          }
+          title={errorTitle(e.code)}
           actions={
             <>
               {e.fallbacks.includes('demo') && (
@@ -383,6 +401,7 @@ export function Review() {
         ))}
       </ul>
       <AddFood />
+      <TrustExplainer photo={draft.items.some((i) => i.source === 'vision')} />
       <section className="card" aria-labelledby="total-title">
         <h2 className="h2" id="total-title">
           Meal total

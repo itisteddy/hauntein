@@ -1,0 +1,61 @@
+import { checkScreen, expect, onboard, test } from './support';
+
+const noOverflow = (page: import('@playwright/test').Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+
+test.describe('trust explainer on meal review (demo and manual, no API calls)', () => {
+  test('demo review: collapsed, opens by keyboard and tap, says what it should, axe clean', async ({
+    page,
+    guard,
+  }, testInfo) => {
+    await page.goto('/?demo=1');
+    await page
+      .getByRole('button', { name: /^Sample: / })
+      .first()
+      .click();
+    const box = page.getByTestId('trust-explainer');
+    await expect(box).toBeVisible();
+    await expect(box).not.toHaveAttribute('open', '');
+    const summary = box.getByText('Why you can trust this number');
+    await expect(summary).toBeVisible();
+
+    await summary.focus();
+    await page.keyboard.press('Enter');
+    await expect(box).toHaveAttribute('open', '');
+    await page.keyboard.press('Space');
+    await expect(box).not.toHaveAttribute('open', '');
+    await page.keyboard.press('Space');
+    await expect(box).toHaveAttribute('open', '');
+
+    await expect(box).toContainText('named the food');
+    await expect(box).toContainText('portion range');
+    await expect(box).toContainText('curated list or USDA FoodData Central');
+    await expect(box).toContainText('range is always shown');
+    await expect(box).toContainText('low end');
+    await expect(box).not.toContainText('%');
+    expect(await noOverflow(page)).toBe(false);
+    await checkScreen(page, testInfo, 'trust', '1-demo-open');
+
+    await summary.click();
+    await expect(box).not.toHaveAttribute('open', '');
+    await summary.click();
+    await expect(box).toHaveAttribute('open', '');
+    expect(guard.apiRequests).toEqual([]);
+  });
+
+  test('manual review: wording does not claim a photo was read', async ({
+    page,
+    guard,
+  }, testInfo) => {
+    await onboard(page, { target: '100 g' });
+    await page.getByRole('button', { name: 'Add by hand' }).click();
+    const box = page.getByTestId('trust-explainer');
+    await expect(box).not.toHaveAttribute('open', '');
+    await box.getByText('Why you can trust this number').click();
+    await expect(box).toContainText('No photo was read');
+    await expect(box).toContainText('low end');
+    expect(await noOverflow(page)).toBe(false);
+    await checkScreen(page, testInfo, 'trust', '2-manual-open');
+    expect(guard.apiRequests).toEqual([]);
+  });
+});
