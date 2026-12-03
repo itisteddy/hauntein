@@ -149,3 +149,11 @@ All application code, tests and spec checkbox updates were written by Kiro CLI 3
 - Test-only header `x-hauntein-cap-override: <non-negative int>`: effective limit of all three counters is `min(configured, override)`, so it can only make a request stricter; malformed values are ignored. `0` always gives 429 without a Gemini call, which lets the live 429 path be checked without spending calls.
 - `DAILY_LIMIT` and `CAP_UNAVAILABLE` added to `ERROR_CODES` with messages and fallbacks `['manual', 'demo']`. No UI changes (next step).
 - Tests: `tests/unit/caps.test.ts` (in-memory store, injected clock: per-IP, daily, monthly, day and month rollover, parallel takes, injected ETag conflicts, exhausted retries, refund, no raw IP, config parsing, override, fast-check property that N takes against cap C allow exactly min(N, C)) and new cases in `vision.contract.test.ts`. No real Blobs or upstream calls. Not verified against live Blobs; not deployed.
+
+### UI for the photo budget errors (step B2 of 3)
+
+- `src/ui/store.ts` `toDraftError`: `DAILY_LIMIT` is not retryable (no "Try again"); `CAP_UNAVAILABLE` stays retryable. `DraftError` now carries the error `code`.
+- `src/ui/retry-hint.ts` (pure, unit-tested in `tests/unit/retry-hint.test.ts`): for `DAILY_LIMIT` the hint is "within the hour", "about N hours (UTC midnight)", "about 2 days", or "next month" (over 2 days); other codes keep "Try again in about N min."
+- `src/ui/Review.tsx`: titles "Boo has read all the photos for now" (`DAILY_LIMIT`) and "Boo is resting from photos" (`CAP_UNAVAILABLE`); button order Try Demo Mode, Add by hand, (Try again), Back to Today. Same `ErrorState` (`role="alert"`).
+- Checked end to end: "Add by hand" from the error reaches a saved meal; "Try Demo Mode" goes to `?demo=1` and shows the demo badge. No fix was needed.
+- `tests/e2e/errors.spec.ts`: four mocked-response tests (hours hint, manual entry, no Try again, no overflow, axe; month wording; demo mode; `CAP_UNAVAILABLE` with Try again). No real API calls. `npm run check`, `npm run build` and the full Playwright suite (146 tests, both projects) pass. Not deployed.

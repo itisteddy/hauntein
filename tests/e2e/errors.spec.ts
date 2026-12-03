@@ -92,6 +92,75 @@ test.describe('error states (live mode, no keys or failing network)', () => {
     await checkScreen(page, testInfo, 'errors', '4-rate-limited');
   });
 
+  test.describe('photo budget (mocked 429 DAILY_LIMIT / 503 CAP_UNAVAILABLE)', () => {
+    test('DAILY_LIMIT: themed, no retry, friendly hint, manual entry works', async ({
+      page,
+      guard,
+    }, testInfo) => {
+      guard.allowApiFailureLogs();
+      await mockApi(page, 429, 'DAILY_LIMIT', { retryAfter: 5 * 3600 });
+      await page.getByTestId('photo-input').setInputFiles(PLATE);
+      const err = page.getByTestId('error-state');
+      await expect(err).toHaveAttribute('role', 'alert');
+      await expect(
+        err.getByRole('heading', { name: 'Boo has read all the photos for now' }),
+      ).toBeVisible();
+      await expect(err).toContainText('Add the meal by hand, or try Demo Mode');
+      await expect(err).toContainText('Boo is back with fresh energy in about 5 hours');
+      await expect(err).not.toContainText('min');
+      await expect(err).not.toContainText("couldn't read this plate");
+      await expect(err.getByRole('button', { name: 'Try Demo Mode' })).toBeVisible();
+      await expect(err.getByRole('button', { name: 'Add by hand' })).toBeVisible();
+      await expect(err.getByRole('button', { name: 'Back to Today' })).toBeVisible();
+      await expect(err.getByRole('button', { name: 'Try again' })).toHaveCount(0);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      );
+      expect(overflow).toBe(false);
+      await checkScreen(page, testInfo, 'errors', '6-daily-limit');
+
+      await err.getByRole('button', { name: 'Add by hand' }).click();
+      await page.getByLabel('Food', { exact: true }).selectOption({ label: 'Lentils, boiled' });
+      await page.getByLabel('Amount (g)').fill('200');
+      await page.getByRole('button', { name: 'Add food' }).click();
+      await page.getByRole('button', { name: 'Log this meal' }).click();
+      await expect(page.getByRole('region', { name: 'Logged today' })).toContainText(
+        'Lentils, boiled',
+      );
+    });
+
+    test('DAILY_LIMIT with a month-long wait says next month', async ({ page, guard }) => {
+      guard.allowApiFailureLogs();
+      await mockApi(page, 429, 'DAILY_LIMIT', { retryAfter: 20 * 86400 });
+      await page.getByTestId('photo-input').setInputFiles(PLATE);
+      await expect(page.getByTestId('error-state')).toContainText('fresh energy next month');
+    });
+
+    test('DAILY_LIMIT then "Try Demo Mode" opens the demo sample', async ({ page, guard }) => {
+      guard.allowApiFailureLogs();
+      await mockApi(page, 429, 'DAILY_LIMIT', { retryAfter: 3600 });
+      await page.getByTestId('photo-input').setInputFiles(PLATE);
+      await page.getByRole('button', { name: 'Try Demo Mode' }).click();
+      await expect(page).toHaveURL(/demo=1/);
+      await expect(page.getByTestId('demo-badge')).toBeVisible();
+    });
+
+    test('CAP_UNAVAILABLE: themed, with fallbacks and Try again', async ({
+      page,
+      guard,
+    }, testInfo) => {
+      guard.allowApiFailureLogs();
+      await mockApi(page, 503, 'CAP_UNAVAILABLE');
+      await page.getByTestId('photo-input').setInputFiles(PLATE);
+      const err = page.getByTestId('error-state');
+      await expect(err).toContainText('Boo cannot count the photos right now');
+      await expect(err.getByRole('button', { name: 'Try again' })).toBeVisible();
+      await expect(err.getByRole('button', { name: 'Try Demo Mode' })).toBeVisible();
+      await expect(err.getByRole('button', { name: 'Add by hand' })).toBeVisible();
+      await checkScreen(page, testInfo, 'errors', '7-cap-unavailable');
+    });
+  });
+
   test('a server that returns a web page instead of JSON is handled', async ({ page }) => {
     await page.route('**/api/vision', (r) =>
       r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>x</title>' }),

@@ -11,6 +11,7 @@ import {
   openStorage,
   type Storage,
 } from '../services/db';
+import type { ErrorCode } from '../services/contracts';
 import { ServiceError, type Fallback } from '../services/errors';
 import { prepareImage } from '../services/image';
 import { findMatches, type Match } from '../services/match';
@@ -31,6 +32,7 @@ export type Screen = 'today' | 'week' | 'settings' | 'about' | 'review';
 export interface DraftError {
   message: string;
   fallbacks: Fallback[];
+  code?: ErrorCode;
   retryAfter?: number;
   canRetry: boolean;
 }
@@ -96,10 +98,12 @@ function toDraftError(e: unknown): DraftError {
       'TOO_LARGE',
       'BAD_REQUEST',
       'METHOD_NOT_ALLOWED',
+      'DAILY_LIMIT',
     ].includes(e.code);
     return {
       message: e.message,
       fallbacks: e.fallbacks,
+      code: e.code,
       retryAfter: e.retryAfter,
       canRetry: retryable,
     };

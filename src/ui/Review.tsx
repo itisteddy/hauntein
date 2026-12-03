@@ -7,6 +7,7 @@ import { currentPortion, toFoodItem, type DraftItem } from './draft';
 import { BooSays, Boo } from './parts/Boo';
 import { ErrorState } from './parts/States';
 import { FREE_TIER_NOTICE } from './copy';
+import { retryHint } from './retry-hint';
 import { useApp } from './store';
 
 const SIZES = [
@@ -304,12 +305,18 @@ export function Review() {
 
   if (draft.status === 'error' && draft.error) {
     const e = draft.error;
-    const mins = e.retryAfter ? Math.max(1, Math.ceil(e.retryAfter / 60)) : null;
+    const hint = retryHint(e.code, e.retryAfter);
     return (
       <>
         <h1 className="h1">Meal photo</h1>
         <ErrorState
-          title="The spirits couldn't read this plate"
+          title={
+            e.code === 'DAILY_LIMIT'
+              ? 'Boo has read all the photos for now'
+              : e.code === 'CAP_UNAVAILABLE'
+                ? 'Boo is resting from photos'
+                : "The spirits couldn't read this plate"
+          }
           actions={
             <>
               {e.fallbacks.includes('demo') && (
@@ -337,7 +344,7 @@ export function Review() {
           }
         >
           {e.message}
-          {mins !== null && ` Try again in about ${mins} min.`}
+          {hint && ` ${hint}`}
         </ErrorState>
       </>
     );
