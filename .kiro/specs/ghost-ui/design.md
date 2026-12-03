@@ -55,3 +55,31 @@ Map service error codes to themed copy with a next action ("retake", "add by han
 - Contrast test for token pairs.
 - Playwright at 390×844: onboarding, Demo Mode meal review, tighten, accept suggestion, banish, export/delete, keyboard-only, axe-core with zero serious violations.
 - Claims lint on `src/ui/**` and the README.
+
+## Product pass design: the ghost is the mechanic
+
+### Meal reaction (R-A)
+
+- Pure helper in `src/domain` (for example `mealEffect(before, after, target)`): returns `{ stateBefore, stateAfter, lowGain, highGain, share, kind }`, where `share = lowGain / priorLowGap` (1 when the gap was 0 or the state becomes BANISHED) and `kind` is `BANISHED_BY_MEAL`, `BIG`, `SOME` or `CALM` (low-end gain under 15% of the prior low-end gap, or 0). No I/O, no clock.
+- Zustand holds one transient `lastReaction` (not persisted, not exported). Today renders it in a fixed-height strip under Boo so the layout does not jump.
+- Motion: Boo recoils (scale and translate) and fades toward the lower-opacity state in proportion to `share`; BANISHED_BY_MEAL plays the existing short banish animation. Under `prefers-reduced-motion` the same `kind` maps to a static pose and the same text. The visible text is identical in both modes.
+- Live region: a `role="status"` element is always mounted on Today; only its text changes. It reads the same line as the strip, for example "Counted the low end: +32 g. Could be up to +48 g." Auto-quiet after about 8 s (the text stays reachable through the meal list), on the next log, on navigation, or on the dismiss button.
+- Triggers: a single store action `logMeal` is the only entry point, so photo review, manual entry, the Demo Mode sample and accepted suggestions all set the reaction the same way.
+
+### Range copy (R-B)
+
+- One pure function `gapCopy(target, eaten)` returns `{ state, headline, detail }`. BANISHED: "Banished" and no gap. LINGERING: the "target is inside the range" sentence with the real low shortfall. HAUNTING: "About N–M g to go" using `gap.lo` and `gap.hi`, both above 0 by definition. Today, the suggestion card, Review totals, About and the Ghost Week day detail call it; none builds its own gap string.
+- Rounding follows nutrition-math: one number when the rounded ends match.
+
+### Trust explainer (R-D)
+
+- A `TrustExplainer` component using `<details>` on Review, placed above the totals. Closed by default, no animation needed. The text names the curated list or USDA FoodData Central and points to the source link already on each item. No percentages.
+
+### Errors and empty states (R-E)
+
+- `ErrorState` and `EmptyState` take distinct `title` and `message` props. A unit test asserts that for every error code title ≠ message. Empty copy is written in a short list in `src/ui` copy constants and checked by the claims lint.
+
+### Testing
+
+- Unit and fast-check tests for `mealEffect` (share in 0..1, BANISHED_BY_MEAL only when the state changes to BANISHED, lowGain ≤ highGain) and `gapCopy` (never contains "0–", numbers match `gap`).
+- Playwright at 390×844 and 1280×800: reaction appears for each of the four log paths, has a status role, is dismissible, shows a static pose under reduced motion, no overflow, axe clean. Trust explainer opens with the keyboard. `DAILY_LIMIT` title ≠ message.

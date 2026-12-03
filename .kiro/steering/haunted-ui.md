@@ -28,3 +28,10 @@ Boo, a guiding ghost, explains the next step on every primary screen. Three stat
 ## Copy
 
 Follow medical-safety.md. No brand names, no shame, no treatment claims.
+
+## Reactions and honesty copy
+
+- Meal reactions: Boo recoils or fades in proportion to how far the LOW estimate moved the day. With `prefers-reduced-motion`, show a static pose with the same text. Announce through a `role="status"` region that is already mounted. The reaction never blocks controls, can be dismissed, and quiets itself.
+- Gap wording: never write "0–N g to go". Use Banished, "Your target is inside the range…" for Lingering, and "About N–M g to go" for Haunting.
+- State is never colour alone: pair each ghost state with an icon shape and a text label.
+- Error and empty states: title and message are different sentences. Mischievous but safe: no medical jokes, no body jokes, no claim beyond the data.

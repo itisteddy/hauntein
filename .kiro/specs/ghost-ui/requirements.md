@@ -79,3 +79,63 @@ Ghost UI is the Hauntein user-facing app: onboarding, the daily meter, meal revi
 6. WHEN Ghost_State is `LINGERING` or `HAUNTING` THE App SHALL show 1–3 suggestions from the nutrition engine and, WHEN the User accepts one, SHALL log it as a meal.
 7. THE App SHALL let the User set food exclusions and SHALL never display excluded foods as suggestions.
 8. About SHALL credit "U.S. Department of Agriculture, Agricultural Research Service. FoodData Central" and repeat the disclaimer.
+
+## Product pass: make the ghost and the honesty visible
+
+This pass adds no features, accounts, nutrients, network calls or social functions. It makes two ideas obvious on screen: the ghost is the mechanic, and the numbers are honest. Gemini only names the food and a portion range. Protein grams come from the curated list or USDA FoodData Central. Ranges are always shown. The ghost is Banished only when the LOW end of the estimate clears the target.
+
+### Requirement 12 (R-A): Meal reaction
+
+**User Story:** As a User, I want to see Boo react to the meal I just logged, so that I understand how much that meal moved my day.
+
+#### Acceptance Criteria
+
+1. WHEN a meal is logged from photo review, manual entry, a Demo Mode sample or an accepted suggestion THE Today screen SHALL show a reaction tied to that meal, computed from the Ghost_State and the LOW-end eaten protein before and after the meal using `src/domain` helpers.
+2. THE reaction SHALL scale with how far the low end moved the day, measured as the low-end gain divided by the low-end gap that existed before the meal, so that a larger share closed gives a visibly larger recoil or fade.
+3. WHEN the Ghost_State becomes `BANISHED` because of the meal THE reaction SHALL be a distinct "banished by this meal" reaction.
+4. WHEN the meal adds only a little (low-end gain below 15% of the prior low-end gap, or a gain of 0 g) THE reaction SHALL be calm and SHALL NOT imply the meal was too small or a failure.
+5. THE reaction SHALL include one plain line that states the low-end gain and the range, for example "Counted the low end: +32 g. Could be up to +48 g." Where the low and high gain round to the same number THE line SHALL show a single figure and omit the "up to" clause.
+6. WHERE the User prefers reduced motion THE reaction SHALL use no animation and SHALL show a static pose with the same text.
+7. WHEN a reaction appears THE App SHALL announce its text politely through a `role="status"` live region that is present in the page before the text changes.
+8. THE reaction SHALL be dismissible with a keyboard-operable control, SHALL quiet itself after a short time or when the User logs another meal or leaves Today, and SHALL NOT block or cover any control.
+9. WHILE tracking is paused, or in a meal edit that does not add protein, THE App SHALL NOT show a reaction.
+10. THE reaction SHALL use no language that praises or scolds the amount eaten and SHALL describe only the logged protein range.
+
+### Requirement 13 (R-B): Clear range copy
+
+**User Story:** As a User, I want the gap described in plain words that match the honesty rule, so that I never read "0–N g to go" and wonder what it means.
+
+#### Acceptance Criteria
+
+1. THE App SHALL NOT display a gap range with a lower bound of 0 (for example "0–N g to go").
+2. WHEN the low estimate is at or above the target (`BANISHED`) THE App SHALL say the ghost is banished and SHALL NOT show a gap.
+3. WHEN the state is `LINGERING` THE App SHALL say that the target is inside the range, state how many grams the low estimate is short, state that the high estimate is already past the target, and name the next step. Example: "Your target is inside the range: the low estimate is 12 g short, the high estimate is already past it. Tighten a portion or add a small protein to banish the ghost."
+4. WHEN the state is `HAUNTING` THE App SHALL use the form "About N–M g to go" with N and M taken from `gap.lo` and `gap.hi` rounded for display. Where they round to one number THE App SHALL show "About N g to go".
+5. THE shared wording SHALL come from one pure function in `src/domain` or `src/ui` that returns the headline and detail for a given target and eaten interval, so that every surface uses the same words.
+6. THE shared wording SHALL be used on Today, the suggestion card, the Review totals and About (the About worked example), and on the Ghost Week day detail.
+7. THE wording SHALL NOT tell the User to eat less, skip meals or follow a calorie deficit, and SHALL NOT promise an outcome.
+
+### Requirement 14 (R-D): "Why you can trust this number"
+
+**User Story:** As a judge or User, I want a short explanation of where the number came from, so that I can see the app is not inventing protein from a photo.
+
+#### Acceptance Criteria
+
+1. THE Meal Review screen SHALL show a compact disclosure titled "Why you can trust this number", collapsed by default.
+2. THE disclosure SHALL use a native `<details>`/`<summary>` element or an equivalent that is operable by keyboard (Enter and Space), exposes its expanded state to assistive technology, and keeps a visible focus indicator.
+3. WHEN expanded THE disclosure SHALL state that the photo model only named the food and a portion range, that protein comes from the curated list or USDA FoodData Central (with the existing source link visible on the item), that the range is always shown, that only the low end counts toward banishing the ghost, and that the User can change any food or portion.
+4. THE disclosure SHALL NOT state or imply an accuracy percentage or a guarantee.
+5. THE disclosure SHALL appear for manual and Demo Mode reviews too, with wording that does not claim a photo was read when none was.
+6. THE disclosure SHALL cause no horizontal overflow at 390×844 or 1280×800 and SHALL pass axe-core.
+
+### Requirement 15 (R-E): Error and empty-state copy
+
+**User Story:** As a User, I want error and empty screens that are distinct, useful and lightly playful, so that a dead end still feels calm.
+
+#### Acceptance Criteria
+
+1. THE `DAILY_LIMIT` screen SHALL show a title and a message that are different sentences with different content. The title names the situation and the message gives the reset hint and the next actions.
+2. THE App SHALL NOT repeat the same sentence in the title and the message of any error or empty state.
+3. WHEN a screen has no data (no meals today, no suggestions, no week yet) THE App SHALL show short, mischievous-but-safe Boo copy and one clear next action.
+4. THE copy SHALL contain no medical advice, no medical jokes, no body-related jokes and no claim beyond what the data shows, and SHALL keep the existing disclaimers.
+5. Error states SHALL keep `role="alert"` and empty states SHALL NOT use `role="alert"`.

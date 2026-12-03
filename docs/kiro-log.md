@@ -157,3 +157,12 @@ All application code, tests and spec checkbox updates were written by Kiro CLI 3
 - `src/ui/Review.tsx`: titles "Boo has read all the photos for now" (`DAILY_LIMIT`) and "Boo is resting from photos" (`CAP_UNAVAILABLE`); button order Try Demo Mode, Add by hand, (Try again), Back to Today. Same `ErrorState` (`role="alert"`).
 - Checked end to end: "Add by hand" from the error reaches a saved meal; "Try Demo Mode" goes to `?demo=1` and shows the demo badge. No fix was needed.
 - `tests/e2e/errors.spec.ts`: four mocked-response tests (hours hint, manual entry, no Try again, no overflow, axe; month wording; demo mode; `CAP_UNAVAILABLE` with Try again). No real API calls. `npm run check`, `npm run build` and the full Playwright suite (146 tests, both projects) pass. Not deployed.
+
+
+### Product pass, step 1 of 4: specs first (no app code)
+
+- Goal: make "the ghost is the mechanic" and the honesty rule visible on screen (Gemini names food and a portion range; protein comes from the curated list or USDA; ranges always shown; Banished only when the low end clears the target).
+- `ghost-ui` gained requirements 12–15 (meal reaction, clear range copy, trust explainer, error and empty copy), a design section and unchecked tasks 6–10. `ghost-week` gained requirements 16–17 (haunting trail, "week banished", shared wording and empty copy), a design section and unchecked tasks 3–5.
+- Decision: "week banished" means at least 3 logged days in the current week or cycle and every logged day Banished by the low estimate. The cycle model has no week-level threshold, so the 3-day minimum is a new, named constant; unlogged days are not counted as misses.
+- `.kiro/steering/haunted-ui.md` gained a short section on reaction motion, gap wording, state-not-by-colour and error copy.
+- No app code, tests or food data changed. Nothing deployed.

@@ -42,3 +42,29 @@ Depends on `nutrition-engine` and, for live photos, `meal-vision-pipeline`. Demo
     - _Requirements: 10.1_
   - [x] 5.2 Update the README (Judges' TL;DR, live and demo links, screenshots, run steps, How Kiro built this, disclaimer, USDA credit).
     - _Requirements: 6/7 UI.8_
+
+## Product pass: the ghost is the mechanic and the honesty mechanic
+
+Spec first. Tasks 6.1 onward are implementation and are not started. No new network calls, accounts, nutrients or social features. Do not edit curated or USDA food data files.
+
+- [ ] 6. Meal reaction (R-A)
+  - [ ] 6.1 Add the pure `mealEffect` helper plus unit and fast-check tests.
+    - _Requirements: 12.1–12.5_
+  - [ ] 6.2 Route all log paths through one store action that sets a transient `lastReaction`.
+    - _Requirements: 12.1, 12.9_
+  - [ ] 6.3 Build the Today reaction strip: Boo recoil/fade scaled by `share`, distinct banished-by-this-meal reaction, calm reaction, one-line text, dismiss button, auto-quiet, reduced-motion static pose, always-mounted `role="status"`.
+    - _Requirements: 12.2–12.8, 12.10_
+- [ ] 7. Range copy (R-B)
+  - [ ] 7.1 Add `gapCopy` plus tests that no output contains "0–" and that numbers match the gap.
+    - _Requirements: 13.1–13.5_
+  - [ ] 7.2 Use `gapCopy` on Today, the suggestion card, Review totals, About and Ghost Week.
+    - _Requirements: 13.6, 13.7_
+- [ ] 8. Trust explainer (R-D)
+  - [ ] 8.1 Add `TrustExplainer` (`<details>`) to Meal Review for photo, manual and demo reviews.
+    - _Requirements: 14.1–14.6_
+- [ ] 9. Error and empty copy (R-E)
+  - [ ] 9.1 Give `DAILY_LIMIT` a distinct title and message, add a test that title ≠ message for every error code, and write the empty-state copy.
+    - _Requirements: 15.1–15.5_
+- [ ] 10. Verification
+  - [ ] 10.1 Playwright at 390×844 and 1280×800 for the reaction (four log paths, reduced motion, dismiss), range copy on each surface, the explainer by keyboard, and `DAILY_LIMIT`; axe clean and no horizontal overflow. Run the claims-auditor over the new copy.
+    - _Requirements: 12–15, 11.1–11.3_
