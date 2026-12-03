@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import { gapCopy } from '../domain/gapCopy';
+import { mathRows } from '../domain/mathCopy';
 import { eatenForDay } from '../domain/ghost';
 import { add, display, scale, sum } from '../domain/interval';
 import { itemProtein, toDayLogs } from '../domain/model';
@@ -20,7 +21,14 @@ const SIZES = [
 ] as const;
 
 /** Collapsed by default. Native <details> gives Enter/Space, expanded state and focus for free. */
-function TrustExplainer({ photo }: { photo: boolean }) {
+function TrustExplainer({ photo, items }: { photo: boolean; items: DraftItem[] }) {
+  const math = mathRows(
+    items.map((i) => ({
+      name: i.label,
+      portion: currentPortion(i),
+      per100g: i.match?.proteinPer100g,
+    })),
+  );
   return (
     <details className="card trust" data-testid="trust-explainer">
       <summary className="cursor-pointer font-bold">How this range is made</summary>
@@ -39,6 +47,28 @@ function TrustExplainer({ photo }: { photo: boolean }) {
         <li>Only the low end counts toward banishing the ghost. The high end never does.</li>
         <li>You can change any food or portion before you log the meal.</li>
       </ul>
+      {math.rows.length > 0 && (
+        <ul className="m-0 mt-3 list-none p-0 text-sm" data-testid="math-panel">
+          {math.rows.map((r, i) => (
+            <li
+              key={i}
+              className="break-words border-t border-white/10 py-2 tabular-nums"
+              data-testid="math-row"
+            >
+              {r.text}
+            </li>
+          ))}
+          <li
+            className="break-words border-t border-white/10 py-2 font-bold tabular-nums"
+            data-testid="math-total"
+          >
+            {math.total.text}
+          </li>
+          <li className="break-words py-1" data-testid="math-low">
+            {math.lowLine}
+          </li>
+        </ul>
+      )}
     </details>
   );
 }
@@ -401,7 +431,7 @@ export function Review() {
           <ItemCard key={i.id} item={i} />
         ))}
       </ul>
-      <TrustExplainer photo={draft.items.some((i) => i.source === 'vision')} />
+      <TrustExplainer photo={draft.items.some((i) => i.source === 'vision')} items={draft.items} />
       <AddFood />
       <section className="card" aria-labelledby="total-title">
         <h2 className="h2" id="total-title">

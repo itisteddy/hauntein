@@ -313,3 +313,10 @@ Both were fixed by Kiro CLI with regression tests.
 
 - Added ghost-ui Requirement 19 (R-J), a design section and unchecked tasks 14.1–14.6: the Review explainer will print per-item arithmetic, a meal total and the low-end sentence, from a new pure `src/domain/mathCopy.ts` that reuses `scale` and `add`.
 - No app code or tests changed in this step.
+
+### Show the math (R-J): implementation (step 2 of 2)
+
+- Added `src/domain/mathCopy.ts` (`mathRows`, pure; uses `scale`, `add` and `display` from `interval.ts`). `src/ui/Review.tsx` renders its strings in a `<ul>` inside the existing "How this range is made" details, below the existing explainer text (the "USDA FoodData Central" wording is unchanged). Rows wrap (`break-words`, tabular numerals), no role or live region, no fetch.
+- Tests: `tests/unit/mathCopy.test.ts` (single, rounding to one number, manual-only, mixed, empty, and every demo sample against `mealProtein`), `tests/property/mathCopy.prop.test.ts` (three fast-check properties tagged R-J, 300 runs each: displayed values equal `scale`/`sum`, manual rows never change the total, no "%" or accuracy words), `tests/e2e/mathpanel.spec.ts` (Demo Mode "Sample: Chicken and lentils", keyboard open, one row per item, total and low-end sentence, total equals the Review meal total and the Today reaction line's low and high after logging, no `/api/*` request, no overflow, axe).
+- Ran: `npm run check` (308 unit and property tests passed), `npm run build`, and `npx playwright test` (266 passed, both viewports). The first Playwright run failed only on my new spec (it read a Today element while still on Review); the test was fixed, not weakened. I viewed the 390 px screenshot: rows are readable and unclipped. The full-page screenshot shows the fixed bottom nav over the middle of the page, which is a capture artifact.
+- Curated data and other features untouched. Not deployed. Task 14.5's claims lint is part of `npm run check`.

@@ -12,3 +12,17 @@
 {"ts":"2026-12-03T02:45:08.654Z","event":"PreToolUse","check":"secret-scan","ok":true,"ms":44,"session":"sess_cb29127f-95e9-445f-a8a3-fec89e2ad819","tool":"execute_bash"}
 {"ts":"2026-12-03T02:45:24.535Z","event":"PreToolUse","check":"secret-scan","ok":true,"ms":39,"session":"sess_cb29127f-95e9-445f-a8a3-fec89e2ad819","tool":"execute_bash"}
 {"ts":"2026-12-03T02:45:38.349Z","event":"Stop","check":"session-end","ok":true,"ms":0,"session":"sess_cb29127f-95e9-445f-a8a3-fec89e2ad819"}
+{"ts":"2026-12-03T02:45:52.345Z","event":"SessionStart","check":"session-start","ok":true,"ms":0,"session":"sess_ad052753-d1bd-4f6c-9373-0239e063470b"}
+{"ts":"2026-12-03T02:45:54.617Z","event":"PreToolUse","check":"secret-scan","ok":true,"ms":40,"session":"sess_ad052753-d1bd-4f6c-9373-0239e063470b","tool":"execute_bash"}
+{"ts":"2026-12-03T02:45:56.488Z","event":"PreToolUse","check":"secret-scan","ok":true,"ms":39,"session":"sess_ad052753-d1bd-4f6c-9373-0239e063470b","tool":"execute_bash"}
+{"ts":"2026-12-03T02:45:58.220Z","event":"PreToolUse","check":"secret-scan","ok":true,"ms":37,"session":"sess_ad052753-d1bd-4f6c-9373-0239e063470b","tool":"execute_bash"}
+{"ts":"2026-12-03T02:45:58.800Z","event":"PreToolUse","check":"secret-scan","ok":true,"ms":47,"session":"sess_ad052753-d1bd-4f6c-9373-0239e063470b","tool":"execute_bash"}
+{"ts":"2026-12-03T02:46:02.205Z","event":"PreToolUse","check":"secret-scan","ok":true,"ms":40,"session":"sess_ad052753-d1bd-4f6c-9373-0239e063470b","tool":"execute_bash"}
+{"ts":"2026-12-03T02:46:04.626Z","event":"PreToolUse","check":"secret-scan","ok":true,"ms":39,"session":"sess_ad052753-d1bd-4f6c-9373-0239e063470b","tool":"execute_bash"}
+{"ts":"2026-12-03T02:46:16.410Z","event":"PreToolUse","check":"secret-scan","ok":true,"ms":40,"session":"sess_ad052753-d1bd-4f6c-9373-0239e063470b","tool":"execute_bash"}
+{"ts":"2026-12-03T02:46:20.409Z","event":"PreToolUse","check":"secret-scan","ok":true,"ms":41,"session":"sess_ad052753-d1bd-4f6c-9373-0239e063470b","tool":"execute_bash"}
+{"ts":"2026-12-03T02:46:41.768Z","event":"PreToolUse","check":"secret-scan","ok":true,"ms":41,"session":"sess_ad052753-d1bd-4f6c-9373-0239e063470b","tool":"execute_bash"}
+{"ts":"2026-12-03T02:46:48.173Z","event":"PreToolUse","check":"secret-scan","ok":true,"ms":42,"session":"sess_ad052753-d1bd-4f6c-9373-0239e063470b","tool":"execute_bash"}
+{"ts":"2026-12-03T02:49:03.061Z","event":"PreToolUse","check":"secret-scan","ok":true,"ms":41,"session":"sess_ad052753-d1bd-4f6c-9373-0239e063470b","tool":"execute_bash"}
+{"ts":"2026-12-03T02:50:57.180Z","event":"PreToolUse","check":"secret-scan","ok":true,"ms":44,"session":"sess_ad052753-d1bd-4f6c-9373-0239e063470b","tool":"execute_bash"}
+{"ts":"2026-12-03T02:51:03.913Z","event":"Stop","check":"session-end","ok":true,"ms":0,"session":"sess_ad052753-d1bd-4f6c-9373-0239e063470b"}
