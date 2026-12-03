@@ -1,7 +1,7 @@
 import { MAX_IMAGE_BYTES } from './contracts';
 import { ServiceError } from './errors';
 
-export const MAX_SIDE_PX = 1024;
+export const MAX_SIDE_PX = 768;
 const QUALITY_STEPS = [0.8, 0.65, 0.5] as const;
 
 export interface DecodedImage {
@@ -57,8 +57,8 @@ export const browserCodec: ImageCodec = {
 };
 
 /**
- * Downscale to at most 1024 px on the longest side and re-encode as JPEG (drops EXIF).
- * Lowers quality in steps if the result exceeds 2 MB, then throws TOO_LARGE.
+ * Downscale to at most 768 px on the longest side and re-encode as JPEG (drops EXIF).
+ * Lowers quality in steps if the result exceeds 1.5 MiB, then throws TOO_LARGE.
  */
 export async function prepareImage(file: Blob, codec: ImageCodec = browserCodec): Promise<Blob> {
   let decoded: DecodedImage;

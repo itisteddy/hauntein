@@ -3,7 +3,7 @@
 Depends on the project scaffold and on `src/domain/interval.ts` from `nutrition-engine`.
 
 - [x] 1. Image preparation
-  - [x] 1.1 Implement `src/services/image.ts` (≤1024 px, JPEG re-encode to strip EXIF, ≤2 MB).
+  - [x] 1.1 Implement `src/services/image.ts` (≤768 px, JPEG re-encode to strip EXIF, ≤1.5 MB).
     - _Requirements: 3.1, 12.1_
 
 - [x] 2. Vision function

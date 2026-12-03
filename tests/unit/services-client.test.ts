@@ -1,3 +1,4 @@
+import { MAX_IMAGE_BYTES } from '../../src/services/contracts';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { clearFdcCache, demoSearch, searchFoods } from '../../src/services/fdc';
 import { ServiceError } from '../../src/services/errors';
@@ -58,7 +59,7 @@ describe('analyzeMeal against the function contract', () => {
 
   it('rejects an oversize blob before sending', async () => {
     await expect(
-      analyzeMeal(blob(2 * 1024 * 1024 + 1), { demo: false, fetch: forbidden.fn }),
+      analyzeMeal(blob(MAX_IMAGE_BYTES + 1), { demo: false, fetch: forbidden.fn }),
     ).rejects.toMatchObject({ code: 'TOO_LARGE' });
     expect(forbidden.calls).toHaveLength(0);
   });

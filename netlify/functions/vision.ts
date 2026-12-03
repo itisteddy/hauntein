@@ -1,3 +1,4 @@
+import { GoogleGenAI, ThinkingLevel, type GenerateContentParameters } from '@google/genai';
 import {
   MAX_IMAGE_BYTES,
   type FoodCandidate,
@@ -9,10 +10,20 @@ import { readApiKey, runtimeEnv } from './lib/env';
 import { clientIp, errorResponse, json } from './lib/http';
 import { createRateLimiter, type RateLimiter } from './lib/rate-limit';
 
-/** Spec names `gemini-3.8-flash` or the current documented flash model. Not verifiable offline. */
-export const GEMINI_MODEL = 'gemini-3.8-flash';
-const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
+/**
+ * Cheapest text-output flash vision model in Netlify's live AI Gateway list
+ * (https://api.netlify.com/api/v1/ai-gateway/providers/detailed): $0.25 per 1M input tokens,
+ * $1.50 per 1M output tokens.
+ */
+export const GEMINI_MODEL = 'gemini-3.1-flash-lite';
 const UPSTREAM_TIMEOUT_MS = 8000;
+const MAX_OUTPUT_TOKENS = 400;
+
+/** Optional VISION_MODEL override. Ignored unless it looks like a plain model id. */
+export function resolveModel(env: Record<string, string | undefined>): string {
+  const v = env.VISION_MODEL?.trim();
+  return v && /^[a-z0-9.-]+$/.test(v) ? v : GEMINI_MODEL;
+}
 
 const PROMPT =
   'Look at this meal photo. List each distinct food you can see. For each give a short plain ' +
@@ -46,16 +57,23 @@ export const GEMINI_RESPONSE_SCHEMA = {
 
 export interface VisionDeps {
   env: Record<string, string | undefined>;
-  fetch: typeof fetch;
+  /** Calls the model and returns its text. Injectable so tests never reach the network. */
+  generate: (request: GenerateContentParameters) => Promise<string>;
   limiter: RateLimiter;
   sleep: (ms: number) => Promise<void>;
   random: () => number;
 }
 
 class UpstreamError extends Error {
-  constructor(readonly retryable: boolean) {
+  constructor() {
     super('upstream failed');
   }
+}
+
+/** A 4xx other than 429 will not change on retry. Timeouts, network errors, 5xx and 429 may. */
+function isRetryable(e: unknown): boolean {
+  const status = (e as { status?: unknown } | null)?.status;
+  return typeof status !== 'number' || status >= 500 || status === 429;
 }
 
 function base64Bytes(b64: string): number {
@@ -63,43 +81,29 @@ function base64Bytes(b64: string): number {
   return Math.floor((b64.length * 3) / 4) - pad;
 }
 
-async function callGemini(
-  deps: VisionDeps,
-  key: string,
-  image: string,
-  mimeType: string,
-): Promise<string> {
-  const body = JSON.stringify({
-    contents: [
-      { parts: [{ text: PROMPT }, { inline_data: { mime_type: mimeType, data: image } }] },
-    ],
-    generationConfig: {
+async function callGemini(deps: VisionDeps, image: string, mimeType: string): Promise<string> {
+  const request: GenerateContentParameters = {
+    model: resolveModel(deps.env),
+    contents: [{ role: 'user', parts: [{ text: PROMPT }, { inlineData: { mimeType, data: image } }] }],
+    config: {
       responseMimeType: 'application/json',
-      responseSchema: GEMINI_RESPONSE_SCHEMA,
+      responseSchema: GEMINI_RESPONSE_SCHEMA as unknown as Record<string, unknown>,
       temperature: 0.2,
+      maxOutputTokens: MAX_OUTPUT_TOKENS,
+      thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
+      httpOptions: { timeout: UPSTREAM_TIMEOUT_MS },
+      abortSignal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     },
-  });
+  };
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      const res = await deps.fetch(`${GEMINI_URL}/${GEMINI_MODEL}:generateContent`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
-        body,
-        signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
-      });
-      if (!res.ok) throw new UpstreamError(res.status >= 500 || res.status === 429);
-      const data = (await res.json()) as {
-        candidates?: { content?: { parts?: { text?: string }[] } }[];
-      };
-      return data.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
+      return await deps.generate(request);
     } catch (e) {
-      // Timeouts and network errors are retryable; 4xx other than 429 are not.
-      const retryable = e instanceof UpstreamError ? e.retryable : true;
-      if (attempt === 1 || !retryable) throw new UpstreamError(false);
+      if (attempt === 1 || !isRetryable(e)) throw new UpstreamError();
       await deps.sleep(200 + Math.floor(deps.random() * 300));
     }
   }
-  throw new UpstreamError(false);
+  throw new UpstreamError();
 }
 
 function parseCandidates(raw: string): FoodCandidate[] | null {
@@ -114,8 +118,7 @@ export async function handleVision(req: Request, deps: VisionDeps): Promise<Resp
   if (req.method !== 'POST') {
     return errorResponse(405, 'METHOD_NOT_ALLOWED', 'Use POST with a JSON body.');
   }
-  const key = readApiKey(deps.env, 'GEMINI_API_KEY');
-  if (!key) {
+  if (!readApiKey(deps.env, 'GEMINI_API_KEY')) {
     console.error('vision: GEMINI_API_KEY is not set');
     return errorResponse(
       503,
@@ -152,7 +155,7 @@ export async function handleVision(req: Request, deps: VisionDeps): Promise<Resp
   for (let schemaAttempt = 0; schemaAttempt < 2; schemaAttempt++) {
     let raw: string;
     try {
-      raw = await callGemini(deps, key, image, mimeType);
+      raw = await callGemini(deps, image, mimeType);
     } catch {
       return errorResponse(502, 'VISION_UPSTREAM', 'The photo reader is not answering right now.');
     }
@@ -169,7 +172,12 @@ export async function handleVision(req: Request, deps: VisionDeps): Promise<Resp
 
 const defaultDeps: VisionDeps = {
   env: runtimeEnv(),
-  fetch: (...a) => fetch(...a),
+  generate: async (request) => {
+    // No-arg client: the SDK reads GEMINI_API_KEY and GOOGLE_GEMINI_BASE_URL from process.env,
+    // which the Netlify AI Gateway sets at runtime.
+    const response = await new GoogleGenAI({}).models.generateContent(request);
+    return response.text ?? '';
+  },
   limiter: createRateLimiter({ ...RATE_LIMIT, now: Date.now }),
   sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
   random: Math.random,

@@ -126,3 +126,14 @@ All application code, tests and spec checkbox updates were written by Kiro CLI 3
 - `netlify.toml` now sets, for `/*`: a CSP (`default-src 'self'`, scripts from self only, inline styles allowed for Motion, `img-src` with `data:`/`blob:`, `connect-src 'self'`, `frame-ancestors 'none'`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and a Permissions-Policy that allows camera for same origin and disables microphone, geolocation and other unused features.
 - Added `public/404.html` (Boo-themed, no scripts). Netlify serves it with status 404 for unknown paths. No `/* → /index.html` rewrite was added, so probes such as `/.env` still return 404.
 - Not verified against the live deploy; no tests changed. The "Powered by Netlify" badge is handled in project settings.
+
+### Vision: Netlify AI Gateway SDK, cheaper model, smaller images (step A of 3)
+
+- Cause of the live 502 `VISION_UPSTREAM`: `/api/vision` called `generativelanguage.googleapis.com` with `fetch`, but on Netlify Free `GEMINI_API_KEY` is a gateway key, which Google rejects.
+- `netlify/functions/vision.ts` now uses `@google/genai` (3.6.1, new dependency) with `new GoogleGenAI({})` and `models.generateContent`. Checked in `node_modules/@google/genai/dist/node/index.mjs`: the no-arg Node client reads `GEMINI_API_KEY` and `GOOGLE_GEMINI_BASE_URL` from `process.env` (`getEnv('GOOGLE_GEMINI_BASE_URL')` feeds `getBaseUrl`). So no explicit `httpOptions.baseUrl` is passed.
+- `readApiKey` still runs first, so a missing or placeholder key returns 503 `NOT_CONFIGURED` before any SDK call. `VisionDeps.fetch` is replaced by `generate(request)`; tests inject a fake and never reach the network. 405, 400, 413, 422, 502, the burst limiter, `sanitizeCandidates` and the no-nutrients prompt are unchanged.
+- Model: `gemini-3.1-flash-lite` (cheapest text-output flash vision model in Netlify's gateway list, $0.25 / $1.50 per 1M input / output tokens, per api.netlify.com/api/v1/ai-gateway/providers/detailed). Optional `VISION_MODEL` override, accepted only if it matches `/^[a-z0-9.\-]+$/`. The gateway list was not re-fetched in this step.
+- Request: `maxOutputTokens` 400, temperature 0.2, JSON response schema, `thinkingConfig.thinkingLevel = MINIMAL` (the SDK type for this config offers `thinkingBudget` and `thinkingLevel`; the level was chosen because Gemini 3 models use levels; not tried against the live gateway), `httpOptions.timeout` and an `AbortSignal.timeout` of 8 s.
+- Sizes: client `MAX_SIDE_PX` 1024 to 768 (same JPEG quality steps); `MAX_IMAGE_BYTES` 2 MiB to 1.5 MiB for client and server. Unit tests and the meal-vision-pipeline spec text were updated to the new numbers. The image-prep test arithmetic now uses 768 px and 5 bytes per pixel.
+- Not done: daily caps (next step), a live call, deploy, e2e run.
+

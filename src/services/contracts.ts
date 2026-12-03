@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { interval, type Interval } from '../domain/interval';
 
 /** Largest image body the services accept after client downscaling (requirement 12.1). */
-export const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
+export const MAX_IMAGE_BYTES = 1.5 * 1024 * 1024;
 /** Rate limit per client IP (requirement 12.2). */
 export const RATE_LIMIT = { max: 20, windowMs: 10 * 60 * 1000 } as const;
 

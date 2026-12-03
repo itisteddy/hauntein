@@ -74,9 +74,10 @@ Run `npx playwright install chromium` once if Playwright reports a missing brows
 
 ### Environment
 
-Copy `.env.example` to `.env` and fill in the names you need. Both variables are optional and server-side only:
+Copy `.env.example` to `.env` and fill in the names you need. These variables are optional and server-side only:
 
-- `GEMINI_API_KEY` enables `/api/vision` (photo analysis).
+- `GEMINI_API_KEY` enables `/api/vision` (photo analysis). On Netlify Free, the Netlify AI Gateway supplies `GEMINI_API_KEY` and `GOOGLE_GEMINI_BASE_URL` automatically at runtime, so do not set them there. Set your own Gemini key locally only.
+- `VISION_MODEL` (optional) overrides the default vision model, `gemini-3.1-flash-lite`.
 - `FDC_API_KEY` enables `/api/fdc` (USDA food search) and the development-time `usda-fdc-mcp` server.
 
 Without them, the functions answer `NOT_CONFIGURED` and the app offers Demo Mode or manual entry instead. Demo Mode (`?demo=1`) never calls either function. Never commit `.env`. USDA deactivates keys that appear in public repositories.

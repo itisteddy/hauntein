@@ -15,7 +15,7 @@ sequenceDiagram
   participant F as /api/fdc
   participant D as USDA FDC
   U->>A: capture photo
-  A->>A: downscale ≤1024px, strip EXIF, ≤2MB
+  A->>A: downscale ≤768px, strip EXIF, ≤1.5MB
   A->>V: POST image (base64)
   V->>G: generateContent(image, responseSchema=FoodCandidates)
   G-->>V: {items:[{label, portionG:{lo,hi}, confidence}]}
@@ -34,7 +34,7 @@ sequenceDiagram
 
 ### Client (`src/services`)
 
-- `image.ts`: `prepareImage(file): Promise<Blob>` — canvas ≤1024 px, JPEG quality 0.8 (drops EXIF), enforce ≤2 MB.
+- `image.ts`: `prepareImage(file): Promise<Blob>` — canvas ≤768 px, JPEG quality 0.8 (drops EXIF), enforce ≤1.5 MB.
 - `vision.ts`: `analyzeMeal(blob): Promise<FoodCandidate[]>` — POST `/api/vision`. In Demo Mode, read `src/demo/fixtures/*.json` and do not fetch.
 - `fdc.ts`: `searchFoods(q): Promise<FdcMatch[]>` — GET `/api/fdc`, with an in-memory LRU cache.
 
@@ -67,7 +67,7 @@ interface FdcMatch { fdcId: number; description: string; dataType: string; prote
 
 | Condition | Behavior |
 |---|---|
-| Image > 2 MB after prep | client and/or function: `TOO_LARGE` |
+| Image > 1.5 MB after prep | client and/or function: `TOO_LARGE` |
 | Schema fails twice | `VISION_SCHEMA` |
 | No food | `NO_FOOD` |
 | Upstream 5xx/timeout (8 s) | one retry with jitter, then `VISION_UPSTREAM` / equivalent |
@@ -79,4 +79,4 @@ interface FdcMatch { fdcId: number; description: string; dataType: string; prote
 
 - Property 12 on the sanitizer.
 - Contract tests for both functions against recorded fixtures. No live API calls in CI.
-- Image-prep unit tests: longest side ≤1024, output ≤2 MB, EXIF stripped (re-encode).
+- Image-prep unit tests: longest side ≤1024, output ≤1.5 MB, EXIF stripped (re-encode).

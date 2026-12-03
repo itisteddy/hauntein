@@ -21,7 +21,7 @@ UI review screens are specified in `ghost-ui`. Interval math is specified in `nu
 
 #### Acceptance Criteria
 
-1. WHEN the User captures or uploads a meal photo THE client SHALL downscale it to at most 1024 px on the longest side and strip EXIF metadata before sending it to the Vision_Service.
+1. WHEN the User captures or uploads a meal photo THE client SHALL downscale it to at most 768 px on the longest side and strip EXIF metadata before sending it to the Vision_Service.
 2. WHEN the Vision_Service receives a photo THE Vision_Service SHALL request a response that conforms to a JSON schema containing, per food candidate: a label, a portion Interval in grams, and a confidence between 0 and 1.
 3. THE Vision_Service SHALL NOT accept or forward any nutrient values produced by the vision model.
 4. IF the vision model response does not conform to the schema THEN THE Vision_Service SHALL retry once and, if it still fails, SHALL return an error code that the App can show as a friendly message offering manual entry.
@@ -50,6 +50,6 @@ UI review screens are specified in `ghost-ui`. Interval math is specified in `nu
 
 #### Acceptance Criteria
 
-1. THE Vision_Service SHALL reject images larger than 2 MB after client downscaling.
+1. THE Vision_Service SHALL reject images larger than 1.5 MB after client downscaling.
 2. THE Vision_Service and FDC_Service SHALL limit each client IP to 20 requests per 10 minutes and SHALL return HTTP 429 with a retry hint when the limit is exceeded.
 3. THE repository SHALL contain no API keys, and SHALL include an `.env.example` listing required variable names only.
