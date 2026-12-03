@@ -33,8 +33,8 @@ export function About() {
           How the numbers work
         </h2>
         <p className="mt-0">
-          A photo reader names foods and guesses a portion range. Protein grams come only from USDA
-          FoodData Central, so every amount is shown as a range until you tighten it.
+          A photo reader names foods and guesses a portion range. Protein grams come from USDA
+          FoodData Central values (never from the photo reader), so every amount is shown as a range until you tighten it.
         </p>
         <p className="mt-0">
           The ghost is banished only when the low end of the range reaches your target. Example with

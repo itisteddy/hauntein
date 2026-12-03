@@ -16,7 +16,7 @@ test.describe('trust explainer on meal review (demo and manual, no API calls)', 
     const box = page.getByTestId('trust-explainer');
     await expect(box).toBeVisible();
     await expect(box).not.toHaveAttribute('open', '');
-    const summary = box.getByText('Why you can trust this number');
+    const summary = box.getByText('How this range is made');
     await expect(summary).toBeVisible();
 
     await summary.focus();
@@ -29,7 +29,7 @@ test.describe('trust explainer on meal review (demo and manual, no API calls)', 
 
     await expect(box).toContainText('named the food');
     await expect(box).toContainText('portion range');
-    await expect(box).toContainText('curated list or USDA FoodData Central');
+    await expect(box).toContainText('bundled list or USDA FoodData Central');
     await expect(box).toContainText('range is always shown');
     await expect(box).toContainText('low end');
     await expect(box).not.toContainText('%');
@@ -51,7 +51,7 @@ test.describe('trust explainer on meal review (demo and manual, no API calls)', 
     await page.getByRole('button', { name: 'Add by hand' }).click();
     const box = page.getByTestId('trust-explainer');
     await expect(box).not.toHaveAttribute('open', '');
-    await box.getByText('Why you can trust this number').click();
+    await box.getByText('How this range is made').click();
     await expect(box).toContainText('No photo was read');
     await expect(box).toContainText('low end');
     expect(await noOverflow(page)).toBe(false);

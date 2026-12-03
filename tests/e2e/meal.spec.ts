@@ -21,7 +21,9 @@ test.describe('meal review (demo fixtures)', () => {
     page,
   }, testInfo) => {
     const first = page.getByTestId('draft-item').first();
-    await expect(first.getByTestId('confidence')).toContainText('82% sure');
+    await expect(first.getByTestId('confidence')).toContainText(
+      "Boo's read of this one: fairly clear",
+    );
     expect(await rangeOf(first.getByTestId('portion'))).toEqual([120, 220]);
     await expect(first.getByTestId('fdc-chip')).toContainText('Greek yogurt');
     const link = first.getByRole('link', { name: /USDA source record/ });

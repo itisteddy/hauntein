@@ -416,10 +416,10 @@ export function GhostWeek() {
           </h2>
           {loggedDays < MIN_LOG_DAYS ? (
             <p className="mt-0" data-testid="hit-rate-wait">
-              Hit rates appear after {MIN_LOG_DAYS} days of logs. You have {loggedDays} so far.
+              Patterns appear after {MIN_LOG_DAYS} days of logs. You have {loggedDays} so far.
             </p>
           ) : (
-            <p className="mt-0">Share of logged days that reached your target, by cycle day.</p>
+            <p className="mt-0">Days banished at the low estimate, by cycle day.</p>
           )}
           <ul className="m-0 list-none p-0">
             {stats.map((s) => {
@@ -434,8 +434,7 @@ export function GhostWeek() {
                     `${s.loggedDays} logged ${s.loggedDays === 1 ? 'day' : 'days'}.`
                   ) : (
                     <span data-testid="hit-rate">
-                      reached on {s.reachedDays} of {s.loggedDays} logged days (
-                      {Math.round(s.hitRate * 100)}%).
+                      banished at the low estimate on {s.reachedDays} of {s.loggedDays} logged days.
                     </span>
                   )}{' '}
                   <span className="muted">{checks}</span>

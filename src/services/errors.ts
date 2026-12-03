@@ -27,7 +27,7 @@ const MESSAGES: Record<ErrorCode, string> = {
   TOO_LARGE: 'That photo is too large to send. Try a closer shot, or add it by hand.',
   RATE_LIMITED: 'Boo needs a short breather. Try again in a moment, or add the meal by hand.',
   DAILY_LIMIT:
-    'Add the meal by hand, or try Demo Mode while the photo allowance refills. Boo will keep the lantern lit.',
+    'Add the meal by hand, or try Demo Mode while the photo allowance refills. Boo keeps the lantern lit.',
   CAP_UNAVAILABLE:
     'Boo lost count of the photos, so the reader is taking a breather. Add the meal by hand, or try Demo Mode.',
   NO_FOOD: "The spirits couldn't find food in this photo. Try more light, or add it by hand?",

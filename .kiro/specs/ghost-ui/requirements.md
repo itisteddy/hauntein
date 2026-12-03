@@ -115,13 +115,13 @@ This pass adds no features, accounts, nutrients, network calls or social functio
 6. THE shared wording SHALL be used on Today, the suggestion card, the Review totals and About (the About worked example), and on the Ghost Week day detail.
 7. THE wording SHALL NOT tell the User to eat less, skip meals or follow a calorie deficit, and SHALL NOT promise an outcome.
 
-### Requirement 14 (R-D): "Why you can trust this number"
+### Requirement 14 (R-D): "How this range is made"
 
 **User Story:** As a judge or User, I want a short explanation of where the number came from, so that I can see the app is not inventing protein from a photo.
 
 #### Acceptance Criteria
 
-1. THE Meal Review screen SHALL show a compact disclosure titled "Why you can trust this number", collapsed by default.
+1. THE Meal Review screen SHALL show a compact disclosure titled "How this range is made", collapsed by default.
 2. THE disclosure SHALL use a native `<details>`/`<summary>` element or an equivalent that is operable by keyboard (Enter and Space), exposes its expanded state to assistive technology, and keeps a visible focus indicator.
 3. WHEN expanded THE disclosure SHALL state that the photo model only named the food and a portion range, that protein comes from the curated list or USDA FoodData Central (with the existing source link visible on the item), that the range is always shown, that only the low end counts toward banishing the ghost, and that the User can change any food or portion.
 4. THE disclosure SHALL NOT state or imply an accuracy percentage or a guarantee.

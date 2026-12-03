@@ -23,7 +23,7 @@ test.describe('ghost week', () => {
     await expect(page.getByTestId('week-list').getByRole('listitem')).toHaveCount(7);
     await expect(page.getByTestId('hit-rate')).toHaveCount(7);
     await expect(page.getByTestId('hit-rate').first()).toHaveText(
-      /reached on \d of \d logged days \(\d+%\)/,
+      /banished at the low estimate on \d of \d logged days/,
     );
     await expect(page.getByTestId('hit-rate-wait')).toHaveCount(0);
     await expect(page.getByTestId('patterns')).toContainText('your own observations');
@@ -67,7 +67,7 @@ test.describe('ghost week', () => {
     await openTab(page, 'Ghost Week');
     await expect(page.getByTestId('ring')).toBeVisible();
     await expect(page.getByTestId('hit-rate-wait')).toHaveText(
-      'Hit rates appear after 14 days of logs. You have 0 so far.',
+      'Patterns appear after 14 days of logs. You have 0 so far.',
     );
     await expect(page.getByTestId('hit-rate')).toHaveCount(0);
     await checkScreen(page, testInfo, 'week', '4-wait-for-14-days');

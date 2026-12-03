@@ -23,7 +23,7 @@ const SIZES = [
 function TrustExplainer({ photo }: { photo: boolean }) {
   return (
     <details className="card trust" data-testid="trust-explainer">
-      <summary className="cursor-pointer font-bold">Why you can trust this number</summary>
+      <summary className="cursor-pointer font-bold">How this range is made</summary>
       <ul className="mb-0 mt-2 pl-5">
         <li>
           {photo
@@ -31,8 +31,8 @@ function TrustExplainer({ photo }: { photo: boolean }) {
             : 'You chose the foods and portions here. No photo was read for this meal.'}
         </li>
         <li>
-          Protein per 100 g comes from the curated list or USDA FoodData Central. Each food shows
-          its source; USDA foods link to the record.
+          Protein per 100 g comes from the bundled list or USDA FoodData Central values. Each food
+          shows its source; USDA foods link to the record.
         </li>
         <li>The range is always shown, never a single exact number.</li>
         <li>Only the low end counts toward banishing the ghost. The high end never does.</li>
@@ -104,7 +104,9 @@ function ItemCard({ item }: { item: DraftItem }) {
 
       {item.confidence !== undefined && (
         <p className="muted mb-0" data-testid="confidence">
-          Boo is {Math.round(item.confidence * 100)}% sure about this one.
+          {item.confidence >= 0.7
+            ? "Boo's read of this one: fairly clear."
+            : 'Boo is unsure about this one. Check the name and portion.'}
         </p>
       )}
       <p className="mb-0">

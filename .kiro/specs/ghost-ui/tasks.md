@@ -65,6 +65,6 @@ Spec first. Tasks 6.1 onward are implementation and are not started. No new netw
 - [x] 9. Error and empty copy (R-E)
   - [x] 9.1 Give `DAILY_LIMIT` a distinct title and message, add a test that title ≠ message for every error code, and write the empty-state copy.
     - _Requirements: 15.1–15.5_
-- [ ] 10. Verification
-  - [ ] 10.1 Playwright at 390×844 and 1280×800 for the reaction (four log paths, reduced motion, dismiss), range copy on each surface, the explainer by keyboard, and `DAILY_LIMIT`; axe clean and no horizontal overflow. Run the claims-auditor over the new copy.
+- [x] 10. Verification
+  - [x] 10.1 Playwright at 390×844 and 1280×800 for the reaction (four log paths, reduced motion, dismiss), range copy on each surface, the explainer by keyboard, and `DAILY_LIMIT`; axe clean and no horizontal overflow. Run the claims-auditor over the new copy.
     - _Requirements: 12–15, 11.1–11.3_
