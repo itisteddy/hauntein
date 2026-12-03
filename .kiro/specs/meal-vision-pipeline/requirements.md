@@ -53,3 +53,27 @@ UI review screens are specified in `ghost-ui`. Interval math is specified in `nu
 1. THE Vision_Service SHALL reject images larger than 1.5 MB after client downscaling.
 2. THE Vision_Service and FDC_Service SHALL limit each client IP to 20 requests per 10 minutes and SHALL return HTTP 429 with a retry hint when the limit is exceeded.
 3. THE repository SHALL contain no API keys, and SHALL include an `.env.example` listing required variable names only.
+
+### Requirement 13 (R-F, server side): One error voice in function messages
+
+**User Story:** As a User, I want messages from the photo and food functions to read like the rest of the app, so that every failure tells me the cause, whether retrying helps, and what to do.
+
+#### Acceptance Criteria
+
+1. THE message strings returned by `netlify/functions/vision.ts`, `fdc.ts` and `lib/*` SHALL follow the one error voice in `ghost-ui` Requirement 16: plain cause, explicit retry statement ("Try again in a moment." or "Trying again will not help until <condition>."), next action.
+2. THE messages SHALL NOT use the words "server", "resting", "breather", "spirits", "squinted", "fog" or "lantern" for failures, and SHALL NOT contain any key or env value.
+3. THE server-side `NOT_CONFIGURED` messages SHALL no longer say "not set up on this server". They SHALL state that photo reading or food search is not available, that trying again will not help until it is switched on, and suggest manual entry or Demo Mode.
+4. THE copy for `VISION_SCHEMA`, `VISION_UPSTREAM`, `FDC_UPSTREAM`, `CAP_UNAVAILABLE`, `DAILY_LIMIT`, `RATE_LIMITED`, `NO_FOOD`, `TOO_LARGE`, `BAD_REQUEST` and `METHOD_NOT_ALLOWED` SHALL be rewritten to this pattern. Codes, HTTP statuses and response shapes SHALL NOT change.
+5. A contract test SHALL assert the retry sentence and banned words for each function message.
+
+### Requirement 14 (R-H): Photo budget default
+
+**User Story:** As the operator, I want a global daily photo cap that fits the monthly cap, so that a busy judging day does not shut photo reads early while cost stays bounded.
+
+#### Acceptance Criteria
+
+1. THE default `VISION_DAILY_CAP` SHALL be 50 (previously 20).
+2. THE default `VISION_IP_DAILY_CAP` SHALL stay 3 and the default `VISION_MONTHLY_CAP` SHALL stay 300.
+3. Env overrides, the digit-string validation and the hard maximum of 1000 SHALL NOT change.
+4. `README.md`, `.env.example` and the docs SHALL state the new default. No env value is written anywhere.
+5. THE cost reasoning SHALL be recorded as: about 0.09 credit typical and 0.33 credit worst case per accepted read on Netlify Free. The monthly cap of 300 binds, so the worst case is about 100 credits per month (300 × 0.33).

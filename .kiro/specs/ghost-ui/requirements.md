@@ -139,3 +139,42 @@ This pass adds no features, accounts, nutrients, network calls or social functio
 3. WHEN a screen has no data (no meals today, no suggestions, no week yet) THE App SHALL show short, mischievous-but-safe Boo copy and one clear next action.
 4. THE copy SHALL contain no medical advice, no medical jokes, no body-related jokes and no claim beyond what the data shows, and SHALL keep the existing disclaimers.
 5. Error states SHALL keep `role="alert"` and empty states SHALL NOT use `role="alert"`.
+
+### Requirement 16 (R-F): One error voice
+
+**User Story:** As a User, I want every failure message to say what happened, whether trying again helps, and what to do next, so that a dead end is never a guessing game.
+
+#### Acceptance Criteria
+
+1. EVERY user-facing error or failure message SHALL follow one pattern: (1) the plain cause in one short sentence, (2) an explicit statement of whether retrying helps, and (3) the next action. This covers `ServiceError` titles and messages in `src/services/errors.ts`, store notes, storage banners, and failure text on Review, Today and Settings.
+2. THE retry statement SHALL be either "Try again in a moment." or "Trying again will not help until <condition>." and SHALL NOT be omitted.
+3. THE next action SHALL name a way forward that exists, for example "Add the meal by hand, or try Demo Mode."
+4. Boo MAY speak in the third person ("Boo"), and titles MAY carry light ghost mischief. Messages SHALL NOT use the words "server", "resting", "breather", "spirits", "squinted", "fog", or "lantern" to describe a failure. "Fog" remains the uncertainty visual only.
+5. THE title and the message of each error SHALL be different sentences with different content.
+6. THE App SHALL rewrite the copy for `VISION_SCHEMA`, `VISION_UPSTREAM`, `FDC_UPSTREAM`, `NOT_CONFIGURED`, `UNAVAILABLE`, `NETWORK`, `CAP_UNAVAILABLE`, `DAILY_LIMIT`, `RATE_LIMITED`, `NO_FOOD`, `TOO_LARGE`, `BAD_REQUEST` and `METHOD_NOT_ALLOWED` to this pattern.
+7. THE copy SHALL contain no medical advice, no jokes about health or bodies, and no claim beyond what happened.
+8. A unit test SHALL assert criteria 2, 4 and 5 for every `ErrorCode`, and the claims lint SHALL cover the new strings.
+
+### Requirement 17 (R-G): Announced errors
+
+**User Story:** As a User of a screen reader, I want errors and status messages read out when they appear, so that I do not miss a failure.
+
+#### Acceptance Criteria
+
+1. BLOCKING failures (the Review error screen, storage failure banners, save failures) SHALL use `role="alert"`.
+2. PROGRESS and INFO messages (loading, reactions, notes, "search did not work") SHALL use `role="status"` or `aria-live="polite"`.
+3. THE live region SHALL exist in the DOM before, or at the moment, its text appears, so that the text is announced.
+4. Empty states SHALL NOT use `role="alert"`.
+5. A test SHALL assert the role of the rendered surface for every `ErrorCode` and for each other message surface (storage banner, save failure, store note, search failure, loading).
+6. THE announced messages SHALL cause no horizontal overflow at 390×844 or 1280×800 and SHALL pass axe-core.
+
+### Requirement 18 (R-I): Explainer wording
+
+**User Story:** As a judge or User, I want the explainer to describe the data source exactly, so that I can trust it.
+
+#### Acceptance Criteria
+
+1. THE meal-review explainer SHALL NOT say "bundled list".
+2. THE explainer SHALL say that protein per 100 g comes from USDA FoodData Central values, and that the curated foods are checked against it (all 28 curated foods are verified against live USDA FoodData Central).
+3. THE explainer SHALL state no accuracy percentage and no guarantee, and SHALL say the model never supplies protein.
+4. Requirement 14.3 is read with this wording in place of "curated list or USDA FoodData Central".

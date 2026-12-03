@@ -80,3 +80,8 @@ interface FdcMatch { fdcId: number; description: string; dataType: string; prote
 - Property 12 on the sanitizer.
 - Contract tests for both functions against recorded fixtures. No live API calls in CI.
 - Image-prep unit tests: longest side ≤1024, output ≤1.5 MB, EXIF stripped (re-encode).
+
+## Error voice and budget (R-F, R-H)
+
+- Function messages are built as cause, retry statement, next action, using the same wording rules as the client. A shared constants module in `netlify/functions/lib` holds the strings; the client copy in `src/services/errors.ts` stays separate and is tested for the same rules.
+- Caps defaults become 3 per IP per day, 50 per day, 300 per month. The monthly cap binds first: 300 accepted reads at the worst case of 0.33 credit is about 100 credits, and at the typical 0.09 credit about 27. The daily cap of 50 only spreads those reads across days. Fail-closed behaviour when counters cannot be read is unchanged.

@@ -265,3 +265,9 @@ Both were fixed by Kiro CLI with regression tests.
 
 - Hook run counts: none observed, none claimed.
 - IDE Correctness pass, Kiro Web and Kiro Crew: not used.
+
+### Error voice, announced errors, photo budget, explainer wording: spec pass (step 1 of 3)
+
+- Specs and steering only; no app code or tests changed in this step. Added ghost-ui Requirements 16–18 (one error voice, announced errors, explainer wording) and meal-vision-pipeline Requirements 13–14 (function message voice, `VISION_DAILY_CAP` default 20 → 50), with design notes and unchecked tasks. `.kiro/steering/haunted-ui.md` now states the error pattern and the alert/status rule.
+- Cost reasoning recorded: about 0.09 credit typical and 0.33 credit worst case per accepted read on Netlify Free. The monthly cap of 300 binds, so the worst case is about 100 credits.
+- Implementation and tests follow in steps 2 and 3. Not yet done.

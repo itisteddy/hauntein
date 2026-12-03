@@ -83,3 +83,11 @@ Map service error codes to themed copy with a next action ("retake", "add by han
 
 - Unit and fast-check tests for `mealEffect` (share in 0..1, BANISHED_BY_MEAL only when the state changes to BANISHED, lowGain ≤ highGain) and `gapCopy` (never contains "0–", numbers match `gap`).
 - Playwright at 390×844 and 1280×800: reaction appears for each of the four log paths, has a status role, is dismissible, shows a static pose under reduced motion, no overflow, axe clean. Trust explainer opens with the keyboard. `DAILY_LIMIT` title ≠ message.
+
+### One error voice and announcements (R-F, R-G, R-I)
+
+- Each error copy entry is built as `cause + retry + action` from three short strings, so the pattern cannot be skipped. The retry string is one of two forms: "Try again in a moment." or "Trying again will not help until <condition>." Titles are separate, short, and may be mischievous.
+- Server and client strings share the same wording rules. A single test walks every `ErrorCode` and the function message strings and fails on a banned word, a missing retry sentence, or title equal to message.
+- Roles: `ErrorState` and the storage and save banners render `role="alert"`. Loading, reactions, store notes and "search did not work" render inside a `role="status"` (`aria-live="polite"`) container that stays mounted, with the text swapped in. `EmptyState` has no alert role.
+- Explainer: `TrustExplainer` text changes from "bundled list" to "Protein per 100 g comes from USDA FoodData Central values. The curated foods are checked against it." The model never supplies protein. No percentages.
+- Tests: unit test over all `ErrorCode`s for role and copy rules; Playwright checks the roles on Review failure, storage failure and note surfaces at both viewports.
