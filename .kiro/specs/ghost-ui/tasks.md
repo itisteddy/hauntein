@@ -81,3 +81,16 @@ Spec first. Tasks 6.1 onward are implementation and are not started. No new netw
 - [x] 13. Explainer wording (R-I)
   - [x] 13.1 Replace "bundled list" in the Review explainer with the USDA FoodData Central wording and update its test.
     - _Requirements: 18.1–18.4_
+- [ ] 14. Show the math (R-J)
+  - [ ] 14.1 Add `src/domain/mathCopy.ts` (`mathRows`) using `scale` and `add` from `src/domain/interval.ts`, with the row, total and low-end sentences exactly as in Requirement 19.1 and 19.3.
+    - _Requirements: 19.1–19.3, 19.5_
+  - [ ] 14.2 Add example tests and fast-check properties (tagged R-J) in `tests/unit` and `tests/property`: totals equal the ghost's `eaten`, manual rows never change the total, no percentages or accuracy words; plus a test over every Demo Mode sample.
+    - _Requirements: 19.2–19.5_
+  - [ ] 14.3 Wire the output into the Review explainer (`src/ui/Review.tsx`) as plain rendering of the returned strings, with wrapping layout, no extra roles, and no network call.
+    - _Requirements: 19.1, 19.6, 19.7_
+  - [ ] 14.4 Playwright at 390×844 and 1280×800 using demo samples: keyboard open, rows match the meter, no `/api/*` request, axe clean, no horizontal overflow.
+    - _Requirements: 19.4, 19.6, 19.7_
+  - [ ] 14.5 Check the layout is screenshot-friendly (rows readable and unclipped at both viewports) and run the claims lint over the new copy.
+    - _Requirements: 19.5, 19.6_
+  - [ ] 14.6 Add a `docs/kiro-log.md` entry for R-J, stating only what was run.
+    - _Requirements: 19.1–19.7_

@@ -308,3 +308,8 @@ Both were fixed by Kiro CLI with regression tests.
 - `verify_food_list` on `src/data/curated-foods.json`: 28 rows, 28 with `ok: true`, 0 with `ok: false`. The largest differences between stored and returned protein were 0.003 g per 100 g (soy milk, unsweetened: 3.55 expected, 3.546875 returned) and 0.001 g per 100 g (Greek yogurt, plain, whole milk: 8.78 expected, 8.77888 returned). All other rows had a difference of 0.
 - `search_foods` for "lentils, cooked": top result fdcId 175254, "Lentils, mature seeds, cooked, boiled, with salt" (SR Legacy), 9.02 g protein per 100 g in the search result.
 - `protein_per_100g` for fdcId 175254: 9.02 g per 100 g.
+
+### Show the math (R-J): spec pass (step 1 of 2)
+
+- Added ghost-ui Requirement 19 (R-J), a design section and unchecked tasks 14.1–14.6: the Review explainer will print per-item arithmetic, a meal total and the low-end sentence, from a new pure `src/domain/mathCopy.ts` that reuses `scale` and `add`.
+- No app code or tests changed in this step.

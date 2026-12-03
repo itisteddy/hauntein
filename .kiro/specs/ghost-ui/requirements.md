@@ -178,3 +178,17 @@ This pass adds no features, accounts, nutrients, network calls or social functio
 2. THE explainer SHALL say that protein per 100 g comes from USDA FoodData Central values, and that the curated foods are checked against it (all 28 curated foods are verified against live USDA FoodData Central).
 3. THE explainer SHALL state no accuracy percentage and no guarantee, and SHALL say the model never supplies protein.
 4. Requirement 14.3 is read with this wording in place of "curated list or USDA FoodData Central".
+
+### Requirement 19 (R-J): Show the math
+
+**User Story:** As a judge or User, I want to see the multiplication behind a meal's protein range, so that I can check the number myself.
+
+#### Acceptance Criteria
+
+1. WHEN the "How this range is made" disclosure on Meal Review (`src/ui/Review.tsx`) is expanded, THE App SHALL print the arithmetic for the meal on screen: one row per item in the form "<item name>: <portion low>–<portion high> g × <protein per 100 g> g per 100 g = <protein low>–<protein high> g", then a total row "Meal total: <low>–<high> g", then the sentence "The low end, <low> g, is what counts toward your target."
+2. THE numbers SHALL come from the same domain functions the ghost uses (`scale` and `add` in `src/domain/interval.ts`) and SHALL be formatted by a new pure function in `src/domain/mathCopy.ts`. THE UI SHALL NOT recompute any value or round differently.
+3. WHEN an item has no matched protein per 100 g, THE row SHALL show only its portion range with the words "no USDA match, entered by hand", and THE App SHALL NOT multiply it. Such an item SHALL NOT add to the total.
+4. FOR every Demo Mode sample and every property-generated draft, THE displayed numbers SHALL equal the values the ghost uses for the same meal (unit and property tests).
+5. THE copy SHALL state arithmetic only: no accuracy claim, no percentage, no advice. It SHALL follow the one error voice (Requirement 16) where it describes a missing match, and the medical-safety steering.
+6. THE panel SHALL cause no horizontal overflow at 390×844 or 1280×800, SHALL keep the existing details toggle behavior and keyboard access (Requirement 14.2), SHALL be announced as normal content (no `role="alert"`, no live region), and SHALL pass axe-core.
+7. THE panel SHALL make no network call.
