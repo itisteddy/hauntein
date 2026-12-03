@@ -1,0 +1,42 @@
+{
+  "name": "hauntein-dev",
+  "description": "Hauntein project agent: loads the steering files, can use the usda-fdc MCP server, and logs hook firings to docs/hook-log.jsonl.",
+  "tools": ["read", "write", "shell", "@usda-fdc"],
+  "allowedTools": ["fs_read", "fs_write", "execute_bash", "@usda-fdc"],
+  "resources": ["file://.kiro/steering/*.md"],
+  "mcpServers": {
+    "usda-fdc": {
+      "command": "node",
+      "args": ["packages/usda-fdc-mcp/dist/index.js"],
+      "env": { "FDC_API_KEY": "${FDC_API_KEY}" }
+    }
+  },
+  "hooks": [
+    {
+      "name": "session-start",
+      "trigger": "agentSpawn",
+      "action": { "type": "command", "command": "node scripts/hook-log.mjs session-start" },
+      "timeout": 10
+    },
+    {
+      "name": "secret-scan",
+      "trigger": "preToolUse",
+      "matcher": "shell",
+      "action": { "type": "command", "command": "node scripts/hook-log.mjs secret-scan" },
+      "timeout": 60
+    },
+    {
+      "name": "post-write",
+      "trigger": "postToolUse",
+      "matcher": "write",
+      "action": { "type": "command", "command": "node scripts/hook-log.mjs claims-lint 'typecheck?'" },
+      "timeout": 300
+    },
+    {
+      "name": "session-end",
+      "trigger": "stop",
+      "action": { "type": "command", "command": "node scripts/hook-log.mjs session-end" },
+      "timeout": 10
+    }
+  ]
+}

@@ -14,6 +14,7 @@
     "format": "prettier --write .",
     "claims-lint": "node scripts/claims-lint.mjs",
     "secret-scan": "node scripts/secret-scan.mjs",
+    "hook-summary": "node scripts/hook-summary.mjs",
     "check": "npm run claims-lint && npm run secret-scan && npm run typecheck && npm run lint && npm test",
     "build:mcp": "npm run build -w usda-fdc-mcp",
     "test:e2e": "playwright test"

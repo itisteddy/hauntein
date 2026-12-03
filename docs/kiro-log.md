@@ -290,3 +290,11 @@ Both were fixed by Kiro CLI with regression tests.
 - Added `.kiro/specs/kiro-cli-agent/` (requirements, design, tasks; all tasks unchecked). It specifies a project CLI agent, `scripts/hook-log.mjs` as the single hook entry point, `scripts/hook-summary.mjs`, and an append-only `docs/hook-log.jsonl`.
 - Basis: on this machine, custom-agent hooks fired in headless `kiro-cli chat --no-interactive --agent <name>` with a small demo agent outside this repository. The IDE-format files in `.kiro/hooks` have not been observed running and are not claimed.
 - Not done yet: the agent file, scripts, tests, the log and `docs/kiro-cli-agent.md`. No hook firings are recorded for `hauntein-dev`.
+
+### Kiro CLI agent `hauntein-dev`: implementation (step 2 of 2)
+
+- Added `.kiro/agents/hauntein-dev.json` (V3 format: four hooks, steering resources, `usda-fdc` MCP server with `env.FDC_API_KEY` set to the reference `${FDC_API_KEY}`, no value). `kiro-cli agent validate --path` accepted it and left no `.bak` file.
+- Added `scripts/hook-core.mjs` (pure functions, with a `.d.mts` for types), `scripts/hook-log.mjs` (entry point), `scripts/hook-summary.mjs`, the `hook-summary` npm script, an empty `docs/hook-log.jsonl`, `docs/kiro-cli-agent.md` and a README line. Hook timeouts: 10, 60, 300 and 10 seconds.
+- Added `tests/unit/hook-core.test.ts` (examples and one fast-check property; no process is spawned).
+- Not done: the agent was not run, so spec tasks 4.1–4.3 and 5.2 stay unchecked and no hook firings are recorded. The `tool_input.path` key for `fs_write` is as observed earlier; the script also accepts `file_path` and `filePath`. The IDE-format hooks in `.kiro/hooks` are still not claimed as observed.
+- `npm run check` now runs 297 unit and property tests and passes; the README count was updated.
