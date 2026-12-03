@@ -16,12 +16,29 @@ export function fdcSourceUrl(fdcId: number): string {
 
 /** Generic preparation and filler words. They never decide a match unless the query has nothing else. */
 const GENERIC = new Set([
-  'cooked', 'boiled', 'roasted', 'grilled', 'baked', 'fried', 'raw', 'fresh',
-  'plain', 'sliced', 'canned', 'whole', 'and', 'with', 'the',
+  'cooked',
+  'boiled',
+  'roasted',
+  'grilled',
+  'baked',
+  'fried',
+  'raw',
+  'fresh',
+  'plain',
+  'sliced',
+  'canned',
+  'whole',
+  'and',
+  'with',
+  'the',
 ]);
 
 /** Cooking methods treated as the same thing, for tie-breaks only. */
-const METHOD_SYNONYMS: Record<string, string> = { cooked: 'cooked', boiled: 'cooked', roasted: 'cooked' };
+const METHOD_SYNONYMS: Record<string, string> = {
+  cooked: 'cooked',
+  boiled: 'cooked',
+  roasted: 'cooked',
+};
 
 function singular(t: string): string {
   if (t.length > 4 && t.endsWith('ies')) return `${t.slice(0, -3)}y`;

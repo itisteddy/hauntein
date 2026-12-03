@@ -26,11 +26,11 @@ Depends on the project scaffold and on `src/domain/interval.ts` from `nutrition-
     - _Requirements: 3.7, Demo Mode contract (see `ghost-ui`)_
   - [x] 4.2 Confirm `.env.example` lists `GEMINI_API_KEY` and `FDC_API_KEY` only, and that no key is committed.
     - _Requirements: 12.3_
-- [ ] 5. One error voice in functions (R-F)
-  - [ ] 5.1 Rewrite the message strings in `vision.ts`, `fdc.ts` and `lib/*` to cause, retry statement, next action, without changing codes or statuses.
+- [x] 5. One error voice in functions (R-F)
+  - [x] 5.1 Rewrite the message strings in `vision.ts`, `fdc.ts` and `lib/*` to cause, retry statement, next action, without changing codes or statuses.
     - _Requirements: 13.1–13.4_
-  - [ ] 5.2 Add a contract test for the retry sentence and banned words.
+  - [x] 5.2 Add a contract test for the retry sentence and banned words.
     - _Requirements: 13.5_
-- [ ] 6. Photo budget default (R-H)
-  - [ ] 6.1 Change the `VISION_DAILY_CAP` default from 20 to 50 in `lib/caps.ts`, `README.md` and `.env.example`, and update the cap tests.
+- [x] 6. Photo budget default (R-H)
+  - [x] 6.1 Change the `VISION_DAILY_CAP` default from 20 to 50 in `lib/caps.ts`, `README.md` and `.env.example`, and update the cap tests.
     - _Requirements: 14.1–14.5_

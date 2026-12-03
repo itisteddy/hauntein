@@ -25,9 +25,12 @@ export function EmptyState({
   );
 }
 
-/** Themed error with actions. The message never blames the user. */
+/**
+ * Themed blocking error with actions. The message never blames the user. Only the title and message
+ * sit inside the `role="alert"` region, so a screen reader reads the failure and not the buttons.
+ */
 export function ErrorState({
-  title = 'The spirits are confused',
+  title = 'Boo hit a snag',
   children,
   actions,
 }: {
@@ -36,12 +39,14 @@ export function ErrorState({
   actions: ReactNode;
 }) {
   return (
-    <section className="card warn" data-testid="error-state" role="alert">
+    <section className="card warn" data-testid="error-state">
       <div className="flex justify-center">
         <Boo state="HAUNTING" size={72} label="Boo the ghost, looking puzzled" />
       </div>
-      <h2 className="h2 text-center">{title}</h2>
-      <p className="text-center">{children}</p>
+      <div role="alert" data-testid="error-alert">
+        <h2 className="h2 text-center">{title}</h2>
+        <p className="text-center">{children}</p>
+      </div>
       <div className="flex flex-wrap justify-center gap-2">{actions}</div>
     </section>
   );

@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { PRIVATE_MODE_BANNER } from '../services/db';
 import { BooSays } from './parts/Boo';
 import { CadenceFields, ExclusionFields, TargetForm, WeekdayField } from './parts/Fields';
 import { useApp } from './store';
@@ -115,8 +114,9 @@ export function Settings() {
           Your data
         </h2>
         <p className="mt-0">
-          {memoryFallback ? `${PRIVATE_MODE_BANNER}. ` : ''}
-          Settings, meals and check-ins are stored on this device only. No account is needed.
+          {memoryFallback
+            ? "This browser isn't saving anything right now, so settings, meals and check-ins are lost when you close the page. Reloading won't help. Open Hauntein in a normal window to keep them."
+            : 'Settings, meals and check-ins are stored on this device only. No account is needed.'}
         </p>
         <div className="flex flex-wrap gap-2">
           <button

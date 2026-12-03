@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { RATE_LIMIT, type FdcMatch } from '../../src/services/contracts';
 import { readApiKey, runtimeEnv } from './lib/env';
 import { clientIp, errorResponse, json } from './lib/http';
+import { FN_MESSAGES } from './lib/messages';
 import { createRateLimiter, type RateLimiter } from './lib/rate-limit';
 
 const FDC_SEARCH_URL = 'https://api.nal.usda.gov/fdc/v1/foods/search';
@@ -88,23 +89,19 @@ async function search(
 
 export async function handleFdc(req: Request, deps: FdcDeps): Promise<Response> {
   if (req.method !== 'GET') {
-    return errorResponse(405, 'METHOD_NOT_ALLOWED', 'Use GET with a q parameter.');
+    return errorResponse(405, 'METHOD_NOT_ALLOWED', FN_MESSAGES.FDC_METHOD);
   }
   const key = readApiKey(deps.env, 'FDC_API_KEY');
   if (!key) {
     console.error('fdc: FDC_API_KEY is not set');
-    return errorResponse(
-      503,
-      'NOT_CONFIGURED',
-      'Food lookup is not set up on this server. Try Demo Mode, or enter protein by hand.',
-    );
+    return errorResponse(503, 'NOT_CONFIGURED', FN_MESSAGES.FDC_NOT_CONFIGURED);
   }
   const wait = deps.limiter.take(clientIp(req));
-  if (wait > 0) return errorResponse(429, 'RATE_LIMITED', 'The spirits need a short rest.', wait);
+  if (wait > 0) return errorResponse(429, 'RATE_LIMITED', FN_MESSAGES.RATE_LIMITED, wait);
 
   const q = (new URL(req.url).searchParams.get('q') ?? '').trim().replace(/\s+/g, ' ');
   if (q.length === 0 || q.length > MAX_QUERY_CHARS) {
-    return errorResponse(400, 'BAD_REQUEST', `q must be 1–${MAX_QUERY_CHARS} characters.`);
+    return errorResponse(400, 'BAD_REQUEST', FN_MESSAGES.FDC_BAD_QUERY);
   }
 
   const cacheKey = q.toLowerCase();
@@ -123,7 +120,7 @@ export async function handleFdc(req: Request, deps: FdcDeps): Promise<Response> 
       matches = [...matches, ...branded.filter((m) => !seen.has(m.fdcId))].slice(0, MAX_MATCHES);
     }
   } catch {
-    return errorResponse(502, 'FDC_UPSTREAM', 'The food records are not answering right now.');
+    return errorResponse(502, 'FDC_UPSTREAM', FN_MESSAGES.FDC_UPSTREAM);
   }
 
   if (deps.cache.size >= MAX_CACHE_ENTRIES) {

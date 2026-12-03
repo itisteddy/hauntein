@@ -68,16 +68,16 @@ Spec first. Tasks 6.1 onward are implementation and are not started. No new netw
 - [x] 10. Verification
   - [x] 10.1 Playwright at 390×844 and 1280×800 for the reaction (four log paths, reduced motion, dismiss), range copy on each surface, the explainer by keyboard, and `DAILY_LIMIT`; axe clean and no horizontal overflow. Run the claims-auditor over the new copy.
     - _Requirements: 12–15, 11.1–11.3_
-- [ ] 11. One error voice (R-F)
-  - [ ] 11.1 Rewrite the `ErrorCode` titles and messages in `src/services/errors.ts`, store notes, storage banners and Review, Today and Settings failure text to cause, retry statement, next action.
+- [x] 11. One error voice (R-F)
+  - [x] 11.1 Rewrite the `ErrorCode` titles and messages in `src/services/errors.ts`, store notes, storage banners and Review, Today and Settings failure text to cause, retry statement, next action.
     - _Requirements: 16.1–16.7_
-  - [ ] 11.2 Add a unit test over every `ErrorCode` for the retry sentence, banned words and title ≠ message; extend the claims lint.
+  - [x] 11.2 Add a unit test over every `ErrorCode` for the retry sentence, banned words and title ≠ message; extend the claims lint.
     - _Requirements: 16.8_
-- [ ] 12. Announced errors (R-G)
-  - [ ] 12.1 Use `role="alert"` for blocking failures and a mounted `role="status"` region for progress and info messages.
+- [x] 12. Announced errors (R-G)
+  - [x] 12.1 Use `role="alert"` for blocking failures and a mounted `role="status"` region for progress and info messages.
     - _Requirements: 17.1–17.4_
-  - [ ] 12.2 Add a test of the role for every `ErrorCode` and each other message surface, plus Playwright, axe and overflow checks at both viewports.
+  - [x] 12.2 Add a test of the role for every `ErrorCode` and each other message surface, plus Playwright, axe and overflow checks at both viewports.
     - _Requirements: 17.5, 17.6_
-- [ ] 13. Explainer wording (R-I)
-  - [ ] 13.1 Replace "bundled list" in the Review explainer with the USDA FoodData Central wording and update its test.
+- [x] 13. Explainer wording (R-I)
+  - [x] 13.1 Replace "bundled list" in the Review explainer with the USDA FoodData Central wording and update its test.
     - _Requirements: 18.1–18.4_

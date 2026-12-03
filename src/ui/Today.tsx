@@ -47,7 +47,7 @@ export function Today() {
       <>
         <h1 className="h1">Today</h1>
         <BooSays state="LINGERING">
-          Tracking is paused. I'm resting until you turn it back on.
+          Tracking is paused. Nothing is counted until you turn it back on.
         </BooSays>
         <EmptyState
           title="Tracking is paused"

@@ -23,8 +23,8 @@ test.describe('error states (live mode, no keys or failing network)', () => {
     await page.getByTestId('photo-input').setInputFiles(PLATE);
 
     const err = page.getByTestId('error-state');
-    await expect(err).toContainText("The spirits couldn't read this plate");
-    await expect(err).toContainText('not set up on this server');
+    await expect(err).toContainText('Photo reading is switched off');
+    await expect(err).toContainText('switched on for this site yet');
     await expect(err.getByRole('button', { name: 'Try Demo Mode' })).toBeVisible();
     await expect(err.getByRole('button', { name: 'Add by hand' })).toBeVisible();
     await expect(err.getByRole('button', { name: 'Back to Today' })).toBeVisible();
@@ -63,7 +63,7 @@ test.describe('error states (live mode, no keys or failing network)', () => {
     await page.route('**/api/vision', (r) => r.abort('failed'));
     await page.getByTestId('photo-input').setInputFiles(PLATE);
     const err = page.getByTestId('error-state');
-    await expect(err).toContainText("can't reach the server");
+    await expect(err).toContainText("can't reach the internet");
     await expect(err.getByRole('button', { name: 'Try again' })).toBeVisible();
     await expect(err.getByRole('button', { name: 'Try Demo Mode' })).toBeVisible();
     await checkScreen(page, testInfo, 'errors', '3-network');
@@ -88,7 +88,7 @@ test.describe('error states (live mode, no keys or failing network)', () => {
     guard.allowApiFailureLogs();
     await mockApi(page, 429, 'RATE_LIMITED', { retryAfter: 120 });
     await page.getByTestId('photo-input').setInputFiles(PLATE);
-    await expect(page.getByTestId('error-state')).toContainText('Try again in about 2 min');
+    await expect(page.getByTestId('error-state')).toContainText('Suggested wait: about 2 min');
     await checkScreen(page, testInfo, 'errors', '4-rate-limited');
   });
 
@@ -101,12 +101,12 @@ test.describe('error states (live mode, no keys or failing network)', () => {
       await mockApi(page, 429, 'DAILY_LIMIT', { retryAfter: 5 * 3600 });
       await page.getByTestId('photo-input').setInputFiles(PLATE);
       const err = page.getByTestId('error-state');
-      await expect(err).toHaveAttribute('role', 'alert');
+      await expect(err.getByRole('alert')).toBeVisible();
       await expect(
         err.getByRole('heading', { name: "Boo's photo allowance is used up" }),
       ).toBeVisible();
       await expect(err).toContainText('Add the meal by hand, or try Demo Mode');
-      await expect(err).toContainText('Boo is back with fresh energy in about 5 hours');
+      await expect(err).toContainText('It resets in about 5 hours');
       await expect(err).not.toContainText('min');
       await expect(err).not.toContainText("couldn't read this plate");
       const title = (await err.getByRole('heading').innerText()).trim();
@@ -137,7 +137,7 @@ test.describe('error states (live mode, no keys or failing network)', () => {
       guard.allowApiFailureLogs();
       await mockApi(page, 429, 'DAILY_LIMIT', { retryAfter: 20 * 86400 });
       await page.getByTestId('photo-input').setInputFiles(PLATE);
-      await expect(page.getByTestId('error-state')).toContainText('fresh energy next month');
+      await expect(page.getByTestId('error-state')).toContainText('It resets next month');
     });
 
     test('DAILY_LIMIT then "Try Demo Mode" opens the demo sample', async ({ page, guard }) => {
@@ -157,7 +157,7 @@ test.describe('error states (live mode, no keys or failing network)', () => {
       await mockApi(page, 503, 'CAP_UNAVAILABLE');
       await page.getByTestId('photo-input').setInputFiles(PLATE);
       const err = page.getByTestId('error-state');
-      await expect(err).toContainText('Boo lost count of the photos');
+      await expect(err).toContainText('photo reading is paused');
       await expect(err.getByRole('button', { name: 'Try again' })).toBeVisible();
       await expect(err.getByRole('button', { name: 'Try Demo Mode' })).toBeVisible();
       await expect(err.getByRole('button', { name: 'Add by hand' })).toBeVisible();
@@ -170,7 +170,7 @@ test.describe('error states (live mode, no keys or failing network)', () => {
       r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>x</title>' }),
     );
     await page.getByTestId('photo-input').setInputFiles(PLATE);
-    await expect(page.getByTestId('error-state')).toContainText('not available here');
+    await expect(page.getByTestId('error-state')).toContainText("aren't available here");
     await expect(page.getByRole('button', { name: 'Try Demo Mode' })).toBeVisible();
   });
 
@@ -186,7 +186,7 @@ test.describe('error states (live mode, no keys or failing network)', () => {
     guard.allowApiFailureLogs();
     await mockApi(page, 422, 'NO_FOOD');
     await page.getByTestId('photo-input').setInputFiles(PLATE);
-    await expect(page.getByTestId('error-state')).toContainText("couldn't find food in this photo");
+    await expect(page.getByTestId('error-state')).toContainText("didn't find food in this photo");
     await expect(page.getByRole('button', { name: 'Try Demo Mode' })).toHaveCount(0);
   });
 
@@ -210,7 +210,7 @@ test.describe('error states (live mode, no keys or failing network)', () => {
       }),
     );
     await page.getByTestId('photo-input').setInputFiles(PLATE);
-    await expect(page.getByTestId('no-match')).toContainText("couldn't reach the food records");
+    await expect(page.getByTestId('no-match')).toContainText("food search didn't work just now");
     await expect(page.getByRole('button', { name: 'Log this meal' })).toBeDisabled();
     await checkScreen(page, testInfo, 'errors', '5-fdc-down');
 
@@ -239,7 +239,7 @@ test.describe('error states (live mode, no keys or failing network)', () => {
       }),
     );
     await page.getByTestId('photo-input').setInputFiles(PLATE);
-    await expect(page.getByTestId('no-match')).toContainText("couldn't find a record");
+    await expect(page.getByTestId('no-match')).toContainText('no record that matches');
     await expect(page.getByRole('button', { name: 'Log this meal' })).toBeDisabled();
   });
 });

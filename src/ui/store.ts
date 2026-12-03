@@ -61,6 +61,8 @@ export interface Draft {
   live: boolean;
   items: DraftItem[];
   error?: DraftError;
+  /** Set when saving the meal failed. The draft stays open so nothing typed is lost. */
+  saveError?: string;
 }
 
 interface AppState {
@@ -107,10 +109,14 @@ let lastFile: File | null = null;
 let reactionSeq = 0;
 
 const GENERIC_ERROR: DraftError = {
-  message: "Boo couldn't read that file. Try another photo, or add the meal by hand.",
+  message:
+    "Boo couldn't read that file. Try again with a different photo, or add the meal by hand.",
   fallbacks: ['manual'],
   canRetry: false,
 };
+
+const SAVE_ERROR =
+  "Boo couldn't save this meal on your device. Try again in a moment. If it keeps failing, your browser may be blocking storage, so try a normal window.";
 
 function toDraftError(e: unknown): DraftError {
   if (e instanceof ServiceError) {
@@ -120,6 +126,7 @@ function toDraftError(e: unknown): DraftError {
       'BAD_REQUEST',
       'METHOD_NOT_ALLOWED',
       'DAILY_LIMIT',
+      'UNAVAILABLE',
     ].includes(e.code);
     return {
       message: e.message,
@@ -360,7 +367,7 @@ export const useApp = create<AppState>((set, get) => {
             ? {
                 ...i,
                 matchState: i.match ? 'ok' : 'none',
-                note: `No records found for "${query}".`,
+                note: `No USDA records matched "${query}". Try a simpler name, or pick a food from the list.`,
               }
             : { ...i, alternatives: matches, match: matches[0], matchState: 'ok', note: undefined },
         );
@@ -368,7 +375,7 @@ export const useApp = create<AppState>((set, get) => {
         patchItem(id, (i) => ({
           ...i,
           matchState: i.match ? 'ok' : 'error',
-          note: 'The search did not work just now. Try again in a moment.',
+          note: "The search didn't work just now. Try again in a moment, or pick a food from the list.",
         }));
       }
     },
@@ -378,7 +385,12 @@ export const useApp = create<AppState>((set, get) => {
       if (!d) return;
       const items = d.items.map(toFoodItem).filter((i): i is FoodItem => i !== null);
       if (items.length === 0 || items.length !== d.items.length) return;
-      await logMeal(items);
+      try {
+        await logMeal(items);
+      } catch {
+        patchDraft((x) => ({ ...x, saveError: SAVE_ERROR }));
+        return;
+      }
       set({ draft: null, screen: 'today' });
     },
   };

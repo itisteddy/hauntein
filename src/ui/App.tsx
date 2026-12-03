@@ -85,7 +85,7 @@ export function App() {
           </div>
         )}
         {memoryFallback && (
-          <p className="notice" role="status" data-testid="memory-banner">
+          <p className="notice" role="alert" data-testid="memory-banner">
             {PRIVATE_MODE_BANNER}
           </p>
         )}

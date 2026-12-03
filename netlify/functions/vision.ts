@@ -16,6 +16,7 @@ import {
   type CapStore,
 } from './lib/caps';
 import { clientIp, errorResponse, json } from './lib/http';
+import { FN_MESSAGES } from './lib/messages';
 import { createRateLimiter, type RateLimiter } from './lib/rate-limit';
 
 /**
@@ -130,40 +131,36 @@ function parseCandidates(raw: string): FoodCandidate[] | null {
 
 export async function handleVision(req: Request, deps: VisionDeps): Promise<Response> {
   if (req.method !== 'POST') {
-    return errorResponse(405, 'METHOD_NOT_ALLOWED', 'Use POST with a JSON body.');
+    return errorResponse(405, 'METHOD_NOT_ALLOWED', FN_MESSAGES.VISION_METHOD);
   }
   if (!readApiKey(deps.env, 'GEMINI_API_KEY')) {
     console.error('vision: GEMINI_API_KEY is not set');
-    return errorResponse(
-      503,
-      'NOT_CONFIGURED',
-      'Photo reading is not set up on this server. Try Demo Mode, or add the meal by hand.',
-    );
+    return errorResponse(503, 'NOT_CONFIGURED', FN_MESSAGES.VISION_NOT_CONFIGURED);
   }
   const wait = deps.limiter.take(clientIp(req));
   if (wait > 0) {
-    return errorResponse(429, 'RATE_LIMITED', 'The spirits need a short rest.', wait);
+    return errorResponse(429, 'RATE_LIMITED', FN_MESSAGES.RATE_LIMITED, wait);
   }
 
   const maxChars = Math.ceil((MAX_IMAGE_BYTES * 4) / 3) + 1024;
   const declared = Number(req.headers.get('content-length') ?? 0);
-  if (declared > maxChars) return errorResponse(413, 'TOO_LARGE', 'That photo is too large.');
+  if (declared > maxChars) return errorResponse(413, 'TOO_LARGE', FN_MESSAGES.TOO_LARGE);
   const text = await req.text();
-  if (text.length > maxChars) return errorResponse(413, 'TOO_LARGE', 'That photo is too large.');
+  if (text.length > maxChars) return errorResponse(413, 'TOO_LARGE', FN_MESSAGES.TOO_LARGE);
 
   let parsedBody: unknown;
   try {
     parsedBody = JSON.parse(text);
   } catch {
-    return errorResponse(400, 'BAD_REQUEST', 'Body must be JSON with image and mimeType.');
+    return errorResponse(400, 'BAD_REQUEST', FN_MESSAGES.VISION_BAD_REQUEST);
   }
   const request = visionRequestSchema.safeParse(parsedBody);
   if (!request.success) {
-    return errorResponse(400, 'BAD_REQUEST', 'Body must be JSON with image and mimeType.');
+    return errorResponse(400, 'BAD_REQUEST', FN_MESSAGES.VISION_BAD_REQUEST);
   }
   const { image, mimeType } = request.data;
   if (base64Bytes(image) > MAX_IMAGE_BYTES) {
-    return errorResponse(413, 'TOO_LARGE', 'That photo is too large.');
+    return errorResponse(413, 'TOO_LARGE', FN_MESSAGES.TOO_LARGE);
   }
 
   // Reserve a slot before the paid call. Fail closed: any store problem means no Gemini call.
@@ -174,19 +171,10 @@ export async function handleVision(req: Request, deps: VisionDeps): Promise<Resp
     reservation = await reserve(deps.capStore, clientIp(req), deps.now(), limits);
   } catch (e) {
     console.error('vision: cap store unavailable', e instanceof Error ? e.name : 'error');
-    return errorResponse(
-      503,
-      'CAP_UNAVAILABLE',
-      'Boo cannot count the photos right now, so the reader is resting. Add the meal by hand, or try Demo Mode.',
-    );
+    return errorResponse(503, 'CAP_UNAVAILABLE', FN_MESSAGES.CAP_UNAVAILABLE);
   }
   if (!reservation.ok) {
-    return errorResponse(
-      429,
-      'DAILY_LIMIT',
-      'Boo has read all the photos for now. Add the meal by hand, or try Demo Mode.',
-      reservation.retryAfter,
-    );
+    return errorResponse(429, 'DAILY_LIMIT', FN_MESSAGES.DAILY_LIMIT, reservation.retryAfter);
   }
 
   for (let schemaAttempt = 0; schemaAttempt < 2; schemaAttempt++) {
@@ -194,17 +182,17 @@ export async function handleVision(req: Request, deps: VisionDeps): Promise<Resp
     try {
       raw = await callGemini(deps, image, mimeType);
     } catch {
-      return errorResponse(502, 'VISION_UPSTREAM', 'The photo reader is not answering right now.');
+      return errorResponse(502, 'VISION_UPSTREAM', FN_MESSAGES.VISION_UPSTREAM);
     }
     const items = parseCandidates(raw); // non-JSON text counts as a schema failure
     if (items) {
       if (items.length === 0) {
-        return errorResponse(422, 'NO_FOOD', "The spirits couldn't find food in this photo.");
+        return errorResponse(422, 'NO_FOOD', FN_MESSAGES.NO_FOOD);
       }
       return json({ items });
     }
   }
-  return errorResponse(502, 'VISION_SCHEMA', "The spirits couldn't read this plate.");
+  return errorResponse(502, 'VISION_SCHEMA', FN_MESSAGES.VISION_SCHEMA);
 }
 
 const defaultDeps: VisionDeps = {

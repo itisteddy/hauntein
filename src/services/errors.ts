@@ -3,11 +3,23 @@ import type { ErrorCode } from './contracts';
 /** What the UI can offer when a service is unavailable. */
 export type Fallback = 'demo' | 'manual';
 
-/** Heading for each error screen. Always a different sentence from the message below it. */
-const DEFAULT_TITLE = "The spirits couldn't read this plate";
+/**
+ * Heading for each error screen. Always a different sentence from the message below it.
+ * Titles may be lightly mischievous. Messages follow one pattern: the plain cause, whether
+ * trying again helps, then the next action.
+ */
+const DEFAULT_TITLE = "Boo couldn't read this plate";
 const TITLES: Partial<Record<ErrorCode, string>> = {
+  NOT_CONFIGURED: 'Photo reading is switched off',
+  UNAVAILABLE: 'Photo reading is out of reach',
+  NETWORK: 'Boo is offline',
   DAILY_LIMIT: "Boo's photo allowance is used up",
-  CAP_UNAVAILABLE: 'Boo is resting from photos',
+  CAP_UNAVAILABLE: 'Photo reading is on hold',
+  RATE_LIMITED: 'Too many photos at once',
+  TOO_LARGE: 'That photo is too big',
+  NO_FOOD: 'No food found',
+  FDC_UPSTREAM: 'USDA search is quiet',
+  VISION_UPSTREAM: 'The photo reader is quiet',
 };
 
 export function errorTitle(code?: ErrorCode): string {
@@ -18,24 +30,33 @@ export function errorMessage(code: ErrorCode): string {
   return MESSAGES[code];
 }
 
-/** Themed, actionable message per code. Wording is descriptive and never blames the user. */
+/** One message per code: plain cause, retry statement, next action. Never blames the user. */
 const MESSAGES: Record<ErrorCode, string> = {
   NOT_CONFIGURED:
-    'Photo and food lookup are not set up on this server. Try Demo Mode, or add the meal by hand.',
-  BAD_REQUEST: "The spirits couldn't make sense of that request. Add the meal by hand?",
-  METHOD_NOT_ALLOWED: "The spirits couldn't make sense of that request. Add the meal by hand?",
-  TOO_LARGE: 'That photo is too large to send. Try a closer shot, or add it by hand.',
-  RATE_LIMITED: 'Boo needs a short breather. Try again in a moment, or add the meal by hand.',
+    "Photo reading and food search aren't switched on for this site yet. Trying again won't help. Try Demo Mode, or add the meal by hand.",
+  BAD_REQUEST:
+    "Boo sent a request that couldn't be used. Trying again won't help. Add the meal by hand.",
+  METHOD_NOT_ALLOWED:
+    "Boo sent a request that couldn't be used. Trying again won't help. Add the meal by hand.",
+  TOO_LARGE:
+    "That photo is too large to send. Trying again with the same photo won't help. Take a closer shot, or add the meal by hand.",
+  RATE_LIMITED:
+    'Too many requests came in at once. Try again in a moment, or add the meal by hand.',
   DAILY_LIMIT:
-    'Add the meal by hand, or try Demo Mode while the photo allowance refills. Boo keeps the lantern lit.',
+    "The photo budget is used up. Trying again won't help until it resets. Add the meal by hand, or try Demo Mode.",
   CAP_UNAVAILABLE:
-    'Boo lost count of the photos, so the reader is taking a breather. Add the meal by hand, or try Demo Mode.',
-  NO_FOOD: "The spirits couldn't find food in this photo. Try more light, or add it by hand?",
-  VISION_SCHEMA: 'Boo squinted and saw only fog. Try more light, or add it by hand?',
-  VISION_UPSTREAM: 'The photo reader is resting. Try again, or add the meal by hand.',
-  FDC_UPSTREAM: 'The food records are resting. Try again, or enter the food by hand.',
-  NETWORK: "Boo can't reach the server. Check your connection, try Demo Mode, or add it by hand.",
-  UNAVAILABLE: 'Photo and food lookup are not available here. Try Demo Mode, or add it by hand.',
+    "Boo can't check the photo budget right now, so photo reading is paused. Try again in a few minutes, or add the meal by hand.",
+  NO_FOOD:
+    "Boo didn't find food in this photo. Try again with better light, or add the meal by hand.",
+  VISION_SCHEMA:
+    "The photo reader's answer wasn't usable. Try again with better light, or add the meal by hand.",
+  VISION_UPSTREAM:
+    "The photo reader didn't answer. Try again in a moment, or add the meal by hand.",
+  FDC_UPSTREAM: "USDA food search didn't answer. Try again in a moment, or enter the food by hand.",
+  NETWORK:
+    "Boo can't reach the internet. Check your connection and try again, or add the meal by hand.",
+  UNAVAILABLE:
+    "Photo reading and food search aren't available here. Trying again won't help. Try Demo Mode, or add the meal by hand.",
 };
 
 const FALLBACKS: Record<ErrorCode, Fallback[]> = {

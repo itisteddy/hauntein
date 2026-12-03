@@ -31,8 +31,9 @@ function TrustExplainer({ photo }: { photo: boolean }) {
             : 'You chose the foods and portions here. No photo was read for this meal.'}
         </li>
         <li>
-          Protein per 100 g comes from the bundled list or USDA FoodData Central values. Each food
-          shows its source; USDA foods link to the record.
+          Protein per 100 g comes from USDA FoodData Central values. The curated foods are checked
+          against it. Each food shows its source; USDA foods link to the record. The model never
+          supplies protein.
         </li>
         <li>The range is always shown, never a single exact number.</li>
         <li>Only the low end counts toward banishing the ghost. The high end never does.</li>
@@ -46,7 +47,7 @@ function MatchChip({ match }: { match: Match }) {
   return (
     <p className="m-0" data-testid="fdc-chip">
       <span className="badge">
-        {match.fdcId === null ? 'Bundled list' : `USDA ${match.dataType}`}
+        {match.fdcId === null ? 'Curated list' : `USDA ${match.dataType}`}
       </span>{' '}
       {match.description} · {match.proteinPer100g} g protein per 100 g{' '}
       {match.fdcId === null ? (
@@ -170,7 +171,7 @@ function ItemCard({ item }: { item: DraftItem }) {
         </div>
       )}
 
-      <div className="mt-3" aria-live="polite">
+      <div className="mt-3" role="status">
         {item.matchState === 'pending' && (
           <p className="muted m-0">Looking up USDA FoodData Central…</p>
         )}
@@ -183,8 +184,8 @@ function ItemCard({ item }: { item: DraftItem }) {
         {(item.matchState === 'none' || item.matchState === 'error') && (
           <p className="notice" data-testid="no-match">
             {item.matchState === 'none'
-              ? "The spirits couldn't find a record for this food. Try another name below."
-              : "Boo couldn't reach the food records. Try the search again, or use another food name."}
+              ? "USDA has no record that matches this food. Trying the same name again won't help. Search for another name below."
+              : "The USDA food search didn't work just now. Try the search again in a moment, or pick a food from the list."}
           </p>
         )}
       </div>
@@ -235,11 +236,9 @@ function ItemCard({ item }: { item: DraftItem }) {
               Search
             </button>
           </div>
-          {item.note && (
-            <p className="muted" role="status">
-              {item.note}
-            </p>
-          )}
+          <div role="status" data-testid="item-note">
+            {item.note && <p className="muted">{item.note}</p>}
+          </div>
         </div>
       )}
     </li>
@@ -327,7 +326,7 @@ export function Review() {
       <>
         <h1 className="h1">Reading your plate</h1>
         <div role="status" className="card flex items-center gap-3" data-testid="loading">
-          <Boo state="LINGERING" size={72} label="Boo the ghost, squinting at your plate" />
+          <Boo state="LINGERING" size={72} label="Boo the ghost, looking at your plate" />
           <p className="m-0">Boo is looking at your plate. This can take a few seconds.</p>
         </div>
       </>
@@ -420,6 +419,9 @@ export function Review() {
         {!allMatched && draft.items.length > 0 && (
           <p className="muted mb-0">Every food needs a match before it can be logged.</p>
         )}
+        <div role="alert" data-testid="save-error">
+          {draft.saveError && <p className="notice">{draft.saveError}</p>}
+        </div>
         <div className="mt-3 flex gap-2">
           <button
             className="btn primary"

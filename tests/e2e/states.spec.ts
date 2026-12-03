@@ -37,7 +37,7 @@ test.describe('empty states and storage fallback', () => {
       Object.defineProperty(window, 'indexedDB', { value: undefined, configurable: true });
     });
     await onboard(page, { target: '100 g' });
-    await expect(page.getByTestId('memory-banner')).toHaveText("Private mode: logs won't be saved");
+    await expect(page.getByTestId('memory-banner')).toContainText("isn't letting Hauntein save");
     await checkScreen(page, testInfo, 'states', '4-private-mode');
   });
 

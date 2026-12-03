@@ -160,7 +160,8 @@ export interface OpenedStorage {
   fellBack: boolean;
 }
 
-export const PRIVATE_MODE_BANNER = "Private mode: logs won't be saved";
+export const PRIVATE_MODE_BANNER =
+  "This browser isn't letting Hauntein save on this device, which often happens in private browsing, so logs are lost when you close the page. Reloading won't help. Open Hauntein in a normal window to keep your logs.";
 
 /** Open IndexedDB, or fall back to memory with `fellBack: true`. */
 export async function openStorage(): Promise<OpenedStorage> {

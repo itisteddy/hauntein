@@ -93,7 +93,7 @@ test.describe('meal review (demo fixtures)', () => {
     await expect(first.getByTestId('fdc-chip')).toContainText('Lentils');
     await first.getByLabel('Search for another food').fill('zzzz');
     await first.getByRole('button', { name: 'Search' }).click();
-    await expect(first.getByText('No records found for "zzzz".')).toBeVisible();
+    await expect(first.getByText('No USDA records matched "zzzz".')).toBeVisible();
     await expect(first.getByTestId('fdc-chip')).toContainText('Lentils'); // kept
   });
 

@@ -43,7 +43,10 @@ test.describe('trust explainer on meal review (demo and manual, no API calls)', 
 
     await expect(box).toContainText('named the food');
     await expect(box).toContainText('portion range');
-    await expect(box).toContainText('bundled list or USDA FoodData Central');
+    await expect(box).toContainText('USDA FoodData Central values');
+    await expect(box).toContainText('curated foods are checked');
+    await expect(box).toContainText('never supplies protein');
+    await expect(box).not.toContainText(/bundled/i);
     await expect(box).toContainText('range is always shown');
     await expect(box).toContainText('low end');
     await expect(box).not.toContainText('%');
