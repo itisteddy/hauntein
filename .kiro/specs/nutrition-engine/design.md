@@ -81,9 +81,18 @@ Each property is tested with fast-check and names the requirement it validates.
 - **Property 7: Target guardrails.** For any weight in [30, 300] kg and any non-clinician TargetInput, `resolveTarget` never returns `ok:true` with grams > 2.0·weight. It returns `LOW_TARGET` exactly when grams < 0.5·weight. Without a weight, custom grams are accepted iff they are in [20, 250]. With `kidneyFlag = true`, only `kind:'clinician'` with grams in [20, 250] returns `ok:true`. *Validates: 2.3–2.7*
 - **Property 8: Robust suggestions.** If `partial = false`, then `Σ protein.lo ≥ gap.hi`. Never excluded foods, never more than 3, no duplicates. If `partial = true`, no allowed combination of ≤3 covers `gap.hi`. *Validates: 7.1–7.3, 7.5*
 - **Property 9: Suggestion determinism.** Same output when called twice and when the food list is permuted. *Validates: 7.4*
-- **Property 11: Display rounding.** Integers only, lo ≤ hi, single value iff `round(lo) = round(hi)`. *Validates: 5.2*
+- **Property 11: Display rounding (revised by R-K).** For any Interval, the displayed integers satisfy `displayed.lo = floor(lo) ≤ lo` and `displayed.hi = ceil(hi) ≥ hi`, so the displayed range contains the exact range. Each side is at most 1 g wider than the exact range (`lo − displayed.lo < 1`, `displayed.hi − hi < 1`). Integers only, `displayed.lo ≤ displayed.hi`, single value iff `floor(lo) = ceil(hi)`. *Validates: 5.2, 8.1, 8.2*
+- **Property 14: Banished and the printed low end.** For any integer target `T` and any `eaten`, `ghostState = BANISHED` implies `floor(eaten.lo) ≥ T`, and `floor(eaten.lo) ≥ T` implies `BANISHED` (because `T` is an integer). *Validates: 8.4, 8.5*
 
 (Properties 10, 12, and 13 live in `ghost-week`, `meal-vision-pipeline`, and `ghost-ui`.)
+
+### Display rounding (R-K)
+
+- `display` in `src/domain/interval.ts` changes from `Math.round` on both ends to `Math.floor(lo)` and `Math.ceil(hi)`. It stays the only rounding path. Floating-point guard: values within 1e-9 of an integer are snapped to it before floor or ceil, so a sum such as 29.999999999999996 does not print "29". The guard is documented in the function and covered by an example test; it does not change stored values.
+- A small `displayLow(lo)` helper (also `floor`) serves the "counted" low-end strings. `reaction.ts`, `gapCopy.ts` and `mathCopy.ts` call these helpers and never call `Math.round`, `toFixed` or their own floor.
+- Domain math, thresholds and `ghostState` are untouched. Only strings change.
+- Example: exact 33.8 against target 34 prints "33 g" and is Lingering; exact 34.0 prints "34 g" and is Banished. Because the target is an integer, a floored low end at or above it always means the exact low end is too.
+- The user-weighed exception in tightening is unaffected (it changes values, not display).
 
 ## Error Handling
 

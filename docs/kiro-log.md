@@ -324,3 +324,11 @@ Both were fixed by Kiro CLI with regression tests.
 ### Low-end honesty unit test
 
 - Added `tests/unit/lowend-honesty.test.ts` (5 examples, no mocks): `ghostState` decides Banished from the exact `eaten.lo`, so 33.8 g against 34 g is Lingering although `display` prints 34 g, 34.0 g is Banished, and the high end never changes the result. `npx vitest run tests/unit/lowend-honesty.test.ts`: 5 passed. No src files changed.
+
+### Displayed ranges contain the exact range (R-K): spec pass (step 1 of 2)
+
+- Added nutrition-engine Requirement 8 (R-K) with design notes, a revised Property 11 (floor the low end, ceil the high end, at most 1 g wider per side) and a new Property 14 (Banished and the printed low end for integer targets), plus unchecked tasks 6.1–6.4.
+- Added ghost-ui Requirement 20 (R-K) with a design section and unchecked tasks 15.1–15.5 (copy, one shared formatting path, e2e updates at both viewports).
+- Reason for the change: `display` currently rounds to nearest, so exact 33.8 g against a 34 g target prints "34 g" while the ghost is Lingering (shown by `tests/unit/lowend-honesty.test.ts`). Property 11 changes because its old form allowed that; the new form is stricter, not weaker.
+- No app code or tests changed in this step.
+

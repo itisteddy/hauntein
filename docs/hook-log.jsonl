@@ -34,3 +34,9 @@
 {"ts":"2026-12-03T03:08:55.868Z","event":"PostToolUse","check":"typecheck","ok":true,"ms":3139,"session":"sess_47a9a020-6fbc-4619-bfca-cc2f854da690","tool":"fs_write","path":"tests/unit/lowend-honesty.test.ts"}
 {"ts":"2026-12-03T03:08:58.527Z","event":"PreToolUse","check":"secret-scan","ok":true,"ms":64,"session":"sess_47a9a020-6fbc-4619-bfca-cc2f854da690","tool":"execute_bash"}
 {"ts":"2026-12-03T03:09:01.830Z","event":"Stop","check":"session-end","ok":true,"ms":0,"session":"sess_47a9a020-6fbc-4619-bfca-cc2f854da690"}
+{"ts":"2026-12-03T03:14:10.806Z","event":"SessionStart","check":"session-start","ok":true,"ms":0,"session":"sess_c3933cd8-a14e-49ed-a7af-938931eb5b09"}
+{"ts":"2026-12-03T03:14:13.178Z","event":"PreToolUse","check":"secret-scan","ok":true,"ms":53,"session":"sess_c3933cd8-a14e-49ed-a7af-938931eb5b09","tool":"execute_bash"}
+{"ts":"2026-12-03T03:14:16.549Z","event":"PreToolUse","check":"secret-scan","ok":true,"ms":49,"session":"sess_c3933cd8-a14e-49ed-a7af-938931eb5b09","tool":"execute_bash"}
+{"ts":"2026-12-03T03:14:20.383Z","event":"PreToolUse","check":"secret-scan","ok":true,"ms":47,"session":"sess_c3933cd8-a14e-49ed-a7af-938931eb5b09","tool":"execute_bash"}
+{"ts":"2026-12-03T03:14:47.536Z","event":"PreToolUse","check":"secret-scan","ok":true,"ms":41,"session":"sess_c3933cd8-a14e-49ed-a7af-938931eb5b09","tool":"execute_bash"}
+{"ts":"2026-12-03T03:15:02.858Z","event":"Stop","check":"session-end","ok":true,"ms":0,"session":"sess_c3933cd8-a14e-49ed-a7af-938931eb5b09"}

@@ -192,3 +192,17 @@ This pass adds no features, accounts, nutrients, network calls or social functio
 5. THE copy SHALL state arithmetic only: no accuracy claim, no percentage, no advice. It SHALL follow the one error voice (Requirement 16) where it describes a missing match, and the medical-safety steering.
 6. THE panel SHALL cause no horizontal overflow at 390×844 or 1280×800, SHALL keep the existing details toggle behavior and keyboard access (Requirement 14.2), SHALL be announced as normal content (no `role="alert"`, no live region), and SHALL pass axe-core.
 7. THE panel SHALL make no network call.
+
+### Requirement 20 (R-K): Displayed ranges contain the exact range (copy)
+
+**User Story:** As a User, I want every printed number to agree with the ghost, so that the screen never says one thing and shows another.
+
+#### Acceptance Criteria
+
+1. WHEN any screen prints a protein or gap Interval as whole grams, THE printed low end SHALL be the exact low rounded down (floor) and the printed high end SHALL be the exact high rounded up (ceil), so the printed range contains the exact range. THE single-number form ("20 g") SHALL be used only when `floor(lo) = ceil(hi)`.
+2. WHEN a printed number is a "counted" low end (the meal reaction "Counted the low end: +N g", the math panel sentence "The low end, N g, is what counts toward your target", the "low estimate is now N g" sentence, and the Ghost Week per-day numbers), THE number SHALL be `floor(exact low)`.
+3. THE copy "at or past the target" about a low end SHALL be shown only when the exact low end is at or past the target, using the same test as the ghost. THE ghost state SHALL NOT contradict visible numbers: if a screen shows a floored low end L and a target T, Banished appears only when the exact low is ≥ T, and L ≥ T always implies Banished.
+4. THE change SHALL be display-only: no domain math, threshold, stored value or ghost-state decision changes.
+5. THE UI SHALL use one shared formatting path: `display` and `displayLow` in `src/domain/interval.ts`, and the helpers in `reaction.ts`, `gapCopy.ts` and `mathCopy.ts`. `GhostWeek.tsx` and `ReactionStrip.tsx` SHALL render strings from those helpers and SHALL NOT round on their own.
+6. THE e2e assertions SHALL be updated wherever displayed numbers change (Demo Mode samples, reactions, week trail, math panel, gap wording) and SHALL pass at 390×844 and 1280×800.
+

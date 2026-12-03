@@ -99,3 +99,13 @@ Map service error codes to themed copy with a next action ("retake", "add by han
 - Manual rows read "<name>: <portion low>–<portion high> g, no USDA match, entered by hand" and add nothing to the total.
 - Layout: each row is a block that wraps (`break-words`, no fixed widths, no table), so 390 px does not overflow. Rows are separated for readable screenshots, with the total row bold. No role or live region is added.
 - Tests: example tests for single, matched, manual-only, mixed and equal-ends rounding; fast-check properties tagged R-J: total equals `add` of row proteins and equals the ghost's `eaten`; the low line number equals `total.lo` as displayed; manual rows never change the total; text never contains "%", "accurate" or a digit-free total. A unit test runs every Demo Mode sample through the same comparison. Playwright (demo samples only, mocked network, route aborts on `/api/*` to prove no call) at 390×844 and 1280×800: open the disclosure by keyboard, check the rows against the meter, axe, no overflow.
+
+### Displayed ranges contain the exact range (R-K)
+
+- Rounding rule and properties are defined in nutrition-engine Requirement 8 and Properties 11 and 14. This section covers where the UI uses them.
+- Strings affected: the Review meal total and per-item rows, the math panel total and low-end sentence (`mathCopy.ts`), the reaction lines "Counted the low end: +N g" and "low estimate is now N g" (`reaction.ts`), the gap wording "About N–M g to go" (`gapCopy.ts`), the Today meter text, and the Ghost Week per-day numbers (`GhostWeek.tsx`, and the trail in `ReactionStrip.tsx` where it prints grams).
+- "Counted" numbers come from `displayLow`. Range text comes from `display`. A grep-style unit test over `src/ui` and `src/domain` asserts that `Math.round` and `toFixed` do not appear in gram formatting.
+- "At or past the target" copy is chosen from the same `ghostState` result the meter uses, never from the floored number, so it cannot disagree with the ghost.
+- A grams value that is shown next to the target (for example "Low end 33 g of 34 g") is floored and the state is Lingering, with the existing Lingering wording. No new copy is added.
+- Playwright: update the expected strings for the Demo Mode samples, the reactions, the week trail, the math panel and the gap wording, at both viewports. Expected values are derived from the fixtures and the new rule, not copied from a failing run.
+

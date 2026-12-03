@@ -70,3 +70,16 @@ The UI, vision pipeline, and USDA MCP server are specified elsewhere. This spec 
 4. THE engine SHALL rank qualifying combinations by lowest total typical volume, then by highest protein per 100 kcal, then by a stable id for determinism.
 5. THE engine SHALL exclude foods whose tags are in the caller's exclusion list and SHALL never return excluded foods or duplicates.
 6. WHEN an appetite hint of `SMALL` is provided THE engine SHALL prefer drinkable and smaller-volume foods in its search ordering; WHEN the hint is `LARGE` THE engine SHALL allow larger typical volume. (How the hint is derived from a dose week is specified in `ghost-week`.)
+
+### Requirement 8 (R-K): Displayed ranges contain the exact range
+
+**User Story:** As a User, I want a printed range to always include the real range, so that a number on screen never claims more than the data supports.
+
+#### Acceptance Criteria
+
+1. WHEN the engine formats a protein or gap Interval as whole grams, THE printed low end SHALL be `floor(lo)` and the printed high end SHALL be `ceil(hi)`, so the printed range contains the exact range. Requirement 5.2 is read with this rule in place of "rounded".
+2. THE engine SHALL format a single number (for example "20 g") only when `floor(lo) = ceil(hi)`, which means the exact range lies within one gram.
+3. WHEN a printed number is the "counted" low end, THE engine SHALL provide it as `floor(exact lo)` through the same formatting path.
+4. THE change SHALL be display-only: no Interval arithmetic, threshold, stored value or `ghostState` decision changes. `ghostState` keeps using the exact `eaten.lo`.
+5. IF a screen shows a floored low end L and a target T with L ≥ T, THEN the exact low end is at or above T and the state is `BANISHED`. A floored L below T never shows `BANISHED` unless the exact low end is at or above T (possible only for a non-integer exact value, for example 33.8 g against 34 g prints "33 g" and is `LINGERING`).
+
