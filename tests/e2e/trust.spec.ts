@@ -15,6 +15,20 @@ test.describe('trust explainer on meal review (demo and manual, no API calls)', 
       .click();
     const box = page.getByTestId('trust-explainer');
     await expect(box).toBeVisible();
+    // The explainer comes before the Log button in DOM order and on screen.
+    const order = await page.evaluate(() => {
+      const ex = document.querySelector('[data-testid="trust-explainer"]')!;
+      const btn = [...document.querySelectorAll('button')].find(
+        (b) => b.textContent?.trim() === 'Log this meal',
+      )!;
+      const hand = [...document.querySelectorAll('h2')].find(
+        (h) => h.textContent?.trim() === 'Add a food by hand',
+      )!;
+      const before = (a: Element, b: Element) =>
+        !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+      return { beforeLog: before(ex, btn), beforeHand: before(ex, hand) };
+    });
+    expect(order).toEqual({ beforeLog: true, beforeHand: true });
     await expect(box).not.toHaveAttribute('open', '');
     const summary = box.getByText('How this range is made');
     await expect(summary).toBeVisible();

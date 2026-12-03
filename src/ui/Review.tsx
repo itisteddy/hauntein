@@ -402,8 +402,8 @@ export function Review() {
           <ItemCard key={i.id} item={i} />
         ))}
       </ul>
-      <AddFood />
       <TrustExplainer photo={draft.items.some((i) => i.source === 'vision')} />
+      <AddFood />
       <section className="card" aria-labelledby="total-title">
         <h2 className="h2" id="total-title">
           Meal total

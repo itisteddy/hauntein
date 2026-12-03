@@ -34,6 +34,11 @@ export function ReactionStrip() {
         ? `The low estimate is now ${Math.round(reaction.lowAfter)} g, past your ${reaction.target} g target.`
         : REACTION_REMINDER
       : '';
+  const changeText = e
+    ? e.stateBefore === e.stateAfter
+      ? `Still ${STATE_LABEL[e.stateAfter]}`
+      : `${STATE_LABEL[e.stateBefore]} → ${STATE_LABEL[e.stateAfter]}`
+    : '';
   const share = e?.share ?? 0;
   const calm = e?.kind === 'CALM';
   // Bigger share closed: a larger recoil and a fainter ghost.
@@ -48,7 +53,7 @@ export function ReactionStrip() {
   return (
     <div data-testid="reaction-region">
       <div role="status" className="sr-only" data-testid="reaction-status">
-        {e ? `${headline} ${line} ${reminder}` : ''}
+        {e ? `${changeText}. ${headline} ${line} ${reminder}` : ''}
       </div>
       {e && reaction && (
         <section
@@ -60,9 +65,10 @@ export function ReactionStrip() {
           data-state={e.stateAfter}
           aria-label="Boo's reaction to your last meal"
         >
-          <div className="flex items-center gap-3">
+          <div className="flex items-start gap-3">
             <m.div
               key={reaction.seq}
+              className="shrink-0"
               style={staticStyle}
               animate={
                 reduced || calm
@@ -70,20 +76,25 @@ export function ReactionStrip() {
                   : {
                       x: [0, -14 * recoil, 0],
                       scale: [1, 1 - 0.25 * recoil, 1],
+                      opacity: [1, 1 - 0.3 * recoil, 1],
                     }
               }
               transition={{ duration: 0.9, ease: 'easeOut' }}
             >
               <Boo
                 state={e.stateAfter}
+                fog={e.stateAfter === 'BANISHED' ? 0 : 0.6 * recoil}
                 gapFraction={Math.max(0.1, 1 - share)}
                 size={56}
                 testId="reaction-boo"
                 label={`Boo the ghost, ${STATE_LABEL[e.stateAfter].toLowerCase()} after this meal`}
               />
             </m.div>
-            <div className="flex-1" aria-hidden="true">
-              <p className="m-0 font-bold" data-testid="reaction-headline">
+            <div className="min-w-0 flex-1" aria-hidden="true">
+              <p className="m-0 font-bold" data-testid="reaction-change">
+                {changeText}
+              </p>
+              <p className="m-0" data-testid="reaction-headline">
                 {headline}
               </p>
               <p className="m-0" data-testid="reaction-line">
@@ -93,13 +104,17 @@ export function ReactionStrip() {
                 {reminder}
               </p>
             </div>
-            <button className="btn" onClick={dismiss} aria-label="Dismiss Boo's reaction">
+          </div>
+          <div className="mt-2 flex justify-end">
+            <button
+              className="btn"
+              style={{ minHeight: 44, minWidth: 44 }}
+              onClick={dismiss}
+              aria-label="Dismiss Boo's reaction"
+            >
               Dismiss
             </button>
           </div>
-          <p className="muted m-0 mt-1 text-sm" aria-hidden="true">
-            Now: {STATE_LABEL[e.stateAfter]}
-          </p>
         </section>
       )}
     </div>

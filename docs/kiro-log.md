@@ -204,3 +204,11 @@ All application code, tests and spec checkbox updates were written by Kiro CLI 3
 - Not changed: the Demo Mode shortcut on the first screen shows a dismissible disclaimer banner instead of requiring "I understand" first. This is older behaviour and a product decision, so it is left for the owner.
 - Task 10.1 in `ghost-ui` ticked. `ghost-week` had no open tasks.
 - Results: `npm run check` (241 unit and property tests) and `npm run build` pass; full Playwright suite 198 passed after updating one assertion in `trust.spec.ts`. No network calls added, no food data edited, not deployed.
+
+
+### Product pass, step 6: reaction layout, before→after line, explainer position, header fix
+
+- `ReactionStrip`: text now uses the full card width (ghost and text on one row, Dismiss on its own row below with a 44 px target). It shows a `reaction-change` line, "Haunting → Lingering" or "Still Lingering", from the existing `stateBefore`/`stateAfter`, repeated in the `role="status"` text. The old "Now: …" line is replaced by it. The static ghost gets fog proportional to the low-end share (none when Banished) on top of the existing opacity and shift; with motion allowed a single recoil/fade plays once. Test ids unchanged, plus `reaction-change`.
+- `Review.tsx`: "How this range is made" now sits right under the item list, before "Add a food by hand" and the Log button. Still collapsed by default.
+- `netlify.toml`: removed `bluetooth=()` and `interest-cohort=()` from Permissions-Policy. No test asserted the old value.
+- Tests: `reaction.spec.ts` (before→after, text width, Dismiss size, no overflow, axe, reduced-motion fog), `trust.spec.ts` (explainer before the Log button and the manual form in DOM order). No network calls, no food data edited, not deployed.

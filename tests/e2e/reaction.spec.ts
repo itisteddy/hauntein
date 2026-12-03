@@ -36,7 +36,7 @@ test.describe('meal reaction', () => {
       /^Counted the low end: \+\d+ g\. Could be up to \+\d+ g\.$/,
     );
     await expect(page.getByTestId('reaction-note')).toContainText('Only the low end counts');
-    await expect(reaction).toContainText(/Now: (Lingering|Haunting)/);
+    await expect(reaction).toContainText(/(Still|→) ?(Lingering|Haunting)/);
     // It sits near the top: above the meter, and no control is covered.
     const rBox = (await reaction.boundingBox())!;
     const mBox = (await page.getByTestId('meter').boundingBox())!;
@@ -150,6 +150,44 @@ test.describe('meal reaction', () => {
     await expect(page.getByTestId('reaction-line')).toHaveText(/^Counted the low end: \+\d+ g/);
     await expect(page.getByTestId('reaction-status')).toContainText('Banished by this meal');
     await checkScreen(page, testInfo, 'reaction', '4-reduced');
+  });
+
+  test('reaction shows before→after, full-width text and a 44px Dismiss (both motion modes)', async ({
+    page,
+  }, testInfo) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await demoWithTarget(page, 60);
+    await page.getByTestId('suggestion').getByRole('button', { name: 'Add this to today' }).click();
+    const reaction = page.getByTestId('reaction');
+    await expect(page.getByTestId('reaction-change')).toHaveText(
+      /^(Haunting|Lingering) → Banished$/,
+    );
+    await expect(page.getByTestId('reaction-status')).toContainText('→ Banished');
+    const card = (await reaction.boundingBox())!;
+    const text = (await page.getByTestId('reaction-note').boundingBox())!;
+    expect(text.width).toBeGreaterThan(card.width * 0.55);
+    const dismiss = (await page
+      .getByRole('button', { name: "Dismiss Boo's reaction" })
+      .boundingBox())!;
+    expect(dismiss.height).toBeGreaterThanOrEqual(44);
+    expect(dismiss.width).toBeGreaterThanOrEqual(44);
+    expect(dismiss.y).toBeGreaterThan(text.y + text.height - 1);
+    expect(await noOverflow(page)).toBe(true);
+    await checkScreen(page, testInfo, 'reaction', '5-change');
+  });
+
+  test('a partial meal shows a fogged, receded ghost and a state change line', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await demoWithTarget(page, 250);
+    await logSample(page);
+    const change = await page.getByTestId('reaction-change').innerText();
+    expect(change).toMatch(/^(Still (Lingering|Haunting)|\w+ → \w+)$/);
+    const kind = await page.getByTestId('reaction').getAttribute('data-kind');
+    if (kind !== 'CALM') {
+      expect(
+        Number(await page.getByTestId('reaction-boo').getAttribute('data-fog')),
+      ).toBeGreaterThan(0);
+    }
   });
 
   test('full motion mode reports full motion for the same reaction', async ({ page }) => {
