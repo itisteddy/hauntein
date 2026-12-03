@@ -17,18 +17,18 @@
 
 ## Product pass: week payoff and haunting trail
 
-Spec first. Implementation tasks below are not started. No new health claims.
+No new health claims.
 
-- [ ] 3. Domain
-  - [ ] 3.1 Add `weekTrail` and `weekSummary` to `src/domain/cycle.ts` with a named 3-day minimum, plus unit and fast-check tests.
+- [x] 3. Domain
+  - [x] 3.1 Add `weekTrail` and `weekSummary` to `src/domain/cycle.ts` with a named 3-day minimum, plus unit and fast-check tests.
     - _Requirements: 16.1–16.5, 16.9_
-- [ ] 4. UI
-  - [ ] 4.1 Build `HauntingTrail` (icon plus text label per day, today marker, accessible names, day detail using the shared gap wording).
+- [x] 4. UI
+  - [x] 4.1 Build `HauntingTrail` (icon plus text label per day, today marker, accessible names, day detail using the shared gap wording).
     - _Requirements: 16.1–16.4, 16.10, 16.11, 17.1_
-  - [ ] 4.2 Build `WeekSummary` with the calm banished state, reduced-motion static variant and a polite `role="status"`, and the neutral not-banished line.
+  - [x] 4.2 Build `WeekSummary` with the calm banished state, reduced-motion static variant and a polite `role="status"`, and the neutral not-banished line.
     - _Requirements: 16.5–16.8_
-  - [ ] 4.3 Add short empty copy for a week with no logs.
+  - [x] 4.3 Add short empty copy for a week with no logs.
     - _Requirements: 17.3_
-- [ ] 5. Verification
-  - [ ] 5.1 Playwright for Demo Mode with weekly and non-weekly cadence at 390×844 and 1280×800, with axe, overflow and reduced-motion checks. Run the claims-auditor over the new copy.
+- [x] 5. Verification
+  - [x] 5.1 Playwright for Demo Mode with weekly and non-weekly cadence at 390×844 and 1280×800, with axe, overflow and reduced-motion checks (`tests/e2e/trail.spec.ts`). The claims-auditor pass over the new copy is still to do (step 4).
     - _Requirements: 16, 17_

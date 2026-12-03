@@ -18,7 +18,7 @@ const TODAY_CHICKEN_G = { lo: 100, hi: 160 };
  * the yogurt, egg and tuna sample, plus a roasted chicken portion. Protein per 100 g comes from
  * the bundled USDA-derived list, as it does when the same sample is logged by hand.
  */
-function todaysMeals(today: LocalDate): LoggedMeal[] {
+function todaysMeals(today: LocalDate, variant: DemoWeekVariant): LoggedMeal[] {
   const plate = SAMPLE_MEALS[0];
   const plateItems = plate.items.flatMap((c, i) => {
     const m = curatedSearch(c.label)[0];
@@ -38,7 +38,29 @@ function todaysMeals(today: LocalDate): LoggedMeal[] {
       : [];
   });
   const chicken = curatedSearch('Roasted chicken breast')[0];
+  const extra: LoggedMeal[] =
+    variant === 'banished'
+      ? [
+          {
+            id: 'demo-today-3',
+            at: `${today}T12:00:00.000Z`,
+            localDate: today,
+            items: [
+              {
+                id: 'demo-today-3-0',
+                label: 'Chicken breast',
+                fdcId: chicken.fdcId,
+                fdcDescription: chicken.description,
+                proteinPer100g: chicken.proteinPer100g,
+                portionG: BANISHED_WEEK_EXTRA_G,
+                source: 'manual' as const,
+              },
+            ],
+          },
+        ]
+      : [];
   return [
+    ...extra,
     {
       id: 'demo-today-1',
       at: `${today}T08:00:00.000Z`,
@@ -64,6 +86,15 @@ function todaysMeals(today: LocalDate): LoggedMeal[] {
   ];
 }
 
+export type DemoWeekVariant = 'default' | 'banished';
+
+/**
+ * Seed variation for `?demo=1&week=banished`: a third meal today and higher totals for the two
+ * logged days before it, so every logged day of the current cycle clears the target at the low end.
+ */
+const BANISHED_WEEK_EXTRA_G = { lo: 300, hi: 360 };
+const BANISHED_WEEK_DAY_GRAMS = [125, 118];
+
 export interface DemoData {
   settings: Settings;
   meals: LoggedMeal[];
@@ -71,10 +102,14 @@ export interface DemoData {
 }
 
 /** Settings, 14 days of logs before `today` (Ghost Week hit rates), and two meals for today. */
-export function buildDemoData(today: LocalDate): DemoData {
+export function buildDemoData(today: LocalDate, variant: DemoWeekVariant = 'default'): DemoData {
   // Today is cycle day 3.
   const doseWeekday: Weekday = weekdayOf(addDays(today, -2));
-  const meals: LoggedMeal[] = DAY_GRAMS.map((grams, i) => {
+  const dayGrams =
+    variant === 'banished'
+      ? [...BANISHED_WEEK_DAY_GRAMS, ...DAY_GRAMS.slice(BANISHED_WEEK_DAY_GRAMS.length)]
+      : DAY_GRAMS;
+  const meals: LoggedMeal[] = dayGrams.map((grams, i) => {
     const day = addDays(today, -(i + 1));
     const portion = (g: number) => (g / CHICKEN_PER_100G) * 100;
     return {
@@ -114,7 +149,7 @@ export function buildDemoData(today: LocalDate): DemoData {
       pauseTracking: false,
       demo: true,
     },
-    meals: [...todaysMeals(today), ...meals],
+    meals: [...todaysMeals(today, variant), ...meals],
     checkins,
   };
 }

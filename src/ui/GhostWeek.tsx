@@ -1,9 +1,22 @@
-import { useMemo } from 'react';
-import { cycleDay, cycleStats, weekdayOf, MIN_LOG_DAYS, type Hunger } from '../domain/cycle';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  cycleDay,
+  cycleStats,
+  weekdayOf,
+  weekSummary,
+  weekTrail,
+  MIN_LOG_DAYS,
+  WEEK_BANISHED_MIN_DAYS,
+  type Hunger,
+  type TrailDay,
+  type TrailDayStatus,
+  type WeekSummary as WeekSummaryData,
+} from '../domain/cycle';
+import { gapCopy } from '../domain/gapCopy';
 import { eatenForDay, ghostState, type GhostState, type LocalDate } from '../domain/ghost';
 import { toDayLogs } from '../domain/model';
 import { addDays } from '../services/clock';
-import { BooSays } from './parts/Boo';
+import { Boo, BooSays } from './parts/Boo';
 import { EmptyState } from './parts/States';
 import { STATE_LABEL, WEEKDAYS } from './copy';
 import { pointOnRing, ringSegments, RING_RADIUS } from './ring';
@@ -32,6 +45,180 @@ const HUNGER: { id: Hunger; label: string }[] = [
   { id: 'usual', label: 'Usual' },
   { id: 'more', label: 'More hungry' },
 ];
+
+const TRAIL_LABEL: Record<TrailDayStatus, string> = {
+  BANISHED: 'Banished',
+  LINGERING: 'Lingering',
+  HAUNTING: 'Haunting',
+  NOT_LOGGED: 'Not logged',
+  AHEAD: 'Ahead',
+};
+
+/** One distinct shape per state, so the trail never relies on colour alone. */
+function TrailIcon({ status }: { status: TrailDayStatus }) {
+  return (
+    <svg
+      className="trail-icon"
+      data-status={status}
+      viewBox="0 0 24 24"
+      width="24"
+      height="24"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {status === 'BANISHED' && (
+        <>
+          <circle cx="12" cy="12" r="9" fill="none" strokeWidth="3" />
+          <path d="M8 12.5l3 3 5-6" fill="none" strokeWidth="2.5" strokeLinecap="round" />
+        </>
+      )}
+      {status === 'LINGERING' && (
+        <>
+          <circle cx="12" cy="12" r="9" fill="none" strokeWidth="2" />
+          <path d="M3 12h18a9 9 0 0 1-18 0z" className="fill" stroke="none" />
+        </>
+      )}
+      {status === 'HAUNTING' && <circle cx="12" cy="12" r="9" className="fill" strokeWidth="2" />}
+      {status === 'NOT_LOGGED' && (
+        <circle cx="12" cy="12" r="9" fill="none" strokeWidth="2" strokeDasharray="3 3" />
+      )}
+      {status === 'AHEAD' && <circle cx="12" cy="12" r="2.5" className="fill" stroke="none" />}
+    </svg>
+  );
+}
+
+const grams = (n: number) => `${Math.round(n)}`;
+
+function dayDetail(day: TrailDay, target: number): string {
+  if (day.status === 'AHEAD') return 'Still to come.';
+  if (day.status === 'NOT_LOGGED') return 'No meals logged this day.';
+  const range =
+    Math.round(day.eaten.lo) === Math.round(day.eaten.hi)
+      ? `${grams(day.eaten.lo)} g`
+      : `${grams(day.eaten.lo)}–${grams(day.eaten.hi)} g`;
+  const copy = gapCopy(target, day.eaten);
+  return `Logged ${range}. ${copy.headline}. ${copy.detail}`;
+}
+
+function HauntingTrail({
+  trail,
+  weekly,
+  target,
+}: {
+  trail: TrailDay[];
+  weekly: boolean;
+  target: number;
+}) {
+  const [open, setOpen] = useState<string | null>(null);
+  const selected = trail.find((d) => d.date === open);
+  return (
+    <>
+      <ol className="trail" data-testid="trail" aria-label="Haunting trail, seven days">
+        {trail.map((d) => {
+          const name = WEEKDAYS[d.weekday];
+          const isOpen = open === d.date;
+          return (
+            <li key={d.date} data-testid="trail-day" data-status={d.status}>
+              <button
+                type="button"
+                className="trail-row"
+                aria-expanded={isOpen}
+                aria-controls="trail-detail"
+                onClick={() => setOpen(isOpen ? null : d.date)}
+              >
+                <TrailIcon status={d.status} />
+                <span className="trail-day">
+                  {weekly ? `Day ${d.index}, ${name}` : name}
+                  {d.isToday && <span className="badge ml-2">Today</span>}
+                  <span className="sr-only">: </span>
+                </span>
+                <span className="trail-label" data-testid="trail-label">
+                  {TRAIL_LABEL[d.status]}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+      <p
+        id="trail-detail"
+        className="muted mb-0 mt-2"
+        data-testid="trail-detail"
+        hidden={!selected}
+      >
+        {selected ? `${WEEKDAYS[selected.weekday]}: ${dayDetail(selected, target)}` : ''}
+      </p>
+    </>
+  );
+}
+
+function WeekSummaryCard({ summary }: { summary: WeekSummaryData }) {
+  const { loggedDays, banishedDays, weekBanished } = summary;
+  const { go } = useApp.getState();
+  // The live region is mounted first; its text is set only when the week first becomes banished.
+  const [announce, setAnnounce] = useState('');
+  useEffect(() => {
+    const text = weekBanished
+      ? `Week banished: every logged day cleared the target at the low estimate (${loggedDays} logged days).`
+      : '';
+    // Set after the empty region has been mounted, so assistive tech announces the change.
+    const t = setTimeout(() => setAnnounce(text), 50);
+    return () => clearTimeout(t);
+  }, [weekBanished, loggedDays]);
+  const days = (n: number) => `${n} logged ${n === 1 ? 'day' : 'days'}`;
+  return (
+    <section
+      className="card"
+      aria-labelledby="week-summary-title"
+      data-testid="week-summary"
+      data-week-banished={weekBanished}
+    >
+      <p className="sr-only" role="status" data-testid="week-summary-status">
+        {announce}
+      </p>
+      {weekBanished ? (
+        <div className="flex items-center gap-3">
+          <Boo
+            state="BANISHED"
+            size={72}
+            testId="week-boo"
+            label="Boo the ghost, banished for the week"
+          />
+          <div className="flex-1">
+            <h2 className="h2 mt-0" id="week-summary-title">
+              Week banished
+            </h2>
+            <p className="m-0" data-testid="week-summary-text">
+              Every logged day cleared the target at the low estimate. {days(loggedDays)}.
+            </p>
+          </div>
+        </div>
+      ) : (
+        <>
+          <h2 className="h2 mt-0" id="week-summary-title">
+            This week so far
+          </h2>
+          {loggedDays === 0 ? (
+            <>
+              <p className="mt-0" data-testid="week-summary-text">
+                No meals logged this week yet. Boo has nothing to haunt.
+              </p>
+              <button className="btn primary" onClick={() => go('today')}>
+                Log a meal
+              </button>
+            </>
+          ) : (
+            <p className="m-0" data-testid="week-summary-text">
+              {banishedDays} of {days(loggedDays)} Banished at the low estimate.
+              {banishedDays === loggedDays &&
+                ` A week is banished after ${WEEK_BANISHED_MIN_DAYS} logged days that all clear the target.`}
+            </p>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
 
 export function GhostWeek() {
   const { settings, meals, checkins, today } = useApp();
@@ -81,6 +268,8 @@ export function GhostWeek() {
   });
 
   const loggedDays = new Set(meals.map((m) => m.localDate)).size;
+  const trail = weekTrail(logs, today, weekly ? dose! : null, target);
+  const summary = weekSummary(trail);
   const stats = weekly ? cycleStats(logs, checkins, dose!, target) : null;
   const mine = checkins.find((c) => c.localDate === today)?.hunger;
   const todaySeg = segments.find((s) => s.isToday);
@@ -108,6 +297,18 @@ export function GhostWeek() {
           the calendar week for now.
         </p>
       )}
+
+      <WeekSummaryCard summary={summary} />
+
+      <section className="card" aria-labelledby="trail-title" data-testid="trail-card">
+        <h2 className="h2" id="trail-title">
+          Haunting trail
+        </h2>
+        <p className="muted mt-0">
+          Each day uses the low end of its estimate. Select a day for its range.
+        </p>
+        <HauntingTrail trail={trail} weekly={weekly} target={target} />
+      </section>
 
       <section className="card" aria-labelledby="ring-title" data-testid="week">
         <h2 className="h2" id="ring-title">

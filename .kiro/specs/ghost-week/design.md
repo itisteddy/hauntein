@@ -43,7 +43,7 @@ export interface WeekSummary { loggedDays: number; banishedDays: number; weekBan
 export function weekSummary(trail: TrailDay[]): WeekSummary;
 ```
 
-- Week start: with a `doseWeekday`, the most recent date with that weekday on or before today (Cycle_Day 1, reusing `cycleDay`). Without one, the calendar week (Sunday start, matching `weekdayOf`). The window is seven consecutive dates from the start.
+- Week start: with a `doseWeekday`, the most recent date with that weekday on or before today (Cycle_Day 1, reusing `cycleDay`). Without one, the calendar week, Monday first, matching the existing ring. The window is seven consecutive dates from the start.
 - A logged day's status comes from `ghostState(eaten, target)`, so it uses the low estimate through the existing `eaten.lo ≥ target` rule. Days after `today` are `AHEAD`; earlier or current days with no meals are `NOT_LOGGED`.
 - `weekBanished = loggedDays ≥ 3 && banishedDays === loggedDays`. `hitRate` and `MIN_LOG_DAYS` are unchanged; the 3-day minimum applies only to this summary and is a named constant.
 

@@ -1,4 +1,5 @@
-import { eatenForDay, type LocalDate, type MealLog } from './ghost';
+import { eatenForDay, ghostState, type LocalDate, type MealLog } from './ghost';
+import { interval, type Interval } from './interval';
 import type { AppetiteHint } from './suggest';
 
 /** 0 = Sunday ... 6 = Saturday. Only the weekday of a weekly injection is stored, never a dose. */
@@ -119,4 +120,82 @@ export function appetiteHint(stats: readonly CycleDayStat[], day: number): Appet
   const more = s.moreHungry * 2 >= total;
   if (less === more) return 'NORMAL';
   return less ? 'SMALL' : 'LARGE';
+}
+
+/** A week counts as banished only with at least this many logged days (one good day is not a week). */
+export const WEEK_BANISHED_MIN_DAYS = 3;
+
+export type TrailDayStatus = 'BANISHED' | 'LINGERING' | 'HAUNTING' | 'NOT_LOGGED' | 'AHEAD';
+
+export interface TrailDay {
+  date: LocalDate;
+  /** Position in the week, 1..7. For a weekly injection this is the cycle day. */
+  index: CycleDayNumber;
+  weekday: Weekday;
+  isToday: boolean;
+  status: TrailDayStatus;
+  /** The day's protein range from logged meals; 0–0 when nothing is logged or the day is ahead. */
+  eaten: Interval;
+}
+
+function shiftDate(date: LocalDate, days: number): LocalDate {
+  const d = new Date(parseDate(date) + days * 86_400_000);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+}
+
+/**
+ * The seven days of the current week. With a dose weekday the week is the current cycle
+ * (day 1 = the latest dose weekday on or before `today`). Without one it is the calendar week,
+ * Monday first, as the ring draws it. Each logged day's status comes from `ghostState`, so a day
+ * is BANISHED only when its LOW estimate reaches the target. Days with no meals are NOT_LOGGED
+ * (never HAUNTING); days after `today` are AHEAD.
+ */
+export function weekTrail(
+  logs: readonly MealLog[],
+  today: LocalDate,
+  doseWeekday: Weekday | null,
+  target: number,
+): TrailDay[] {
+  const back = doseWeekday === null ? (weekdayOf(today) + 6) % 7 : cycleDay(today, doseWeekday) - 1;
+  const start = shiftDate(today, -back);
+  const zero = interval(0, 0);
+  return Array.from({ length: 7 }, (_, i) => {
+    const date = shiftDate(start, i);
+    const hasLog = logs.some((l) => l.day === date);
+    const ahead = date > today;
+    const eaten = !ahead && hasLog ? eatenForDay(logs, date) : zero;
+    const status: TrailDayStatus = ahead
+      ? 'AHEAD'
+      : hasLog
+        ? ghostState(target, eaten)
+        : 'NOT_LOGGED';
+    return {
+      date,
+      index: (i + 1) as CycleDayNumber,
+      weekday: weekdayOf(date),
+      isToday: date === today,
+      status,
+      eaten,
+    };
+  });
+}
+
+export interface WeekSummary {
+  loggedDays: number;
+  banishedDays: number;
+  weekBanished: boolean;
+}
+
+/** Unlogged and future days are ignored; they are not misses. */
+export function weekSummary(trail: readonly TrailDay[]): WeekSummary {
+  const logged = trail.filter(
+    (d) => d.status === 'BANISHED' || d.status === 'LINGERING' || d.status === 'HAUNTING',
+  );
+  const banishedDays = logged.filter((d) => d.status === 'BANISHED').length;
+  return {
+    loggedDays: logged.length,
+    banishedDays,
+    weekBanished: logged.length >= WEEK_BANISHED_MIN_DAYS && banishedDays === logged.length,
+  };
 }

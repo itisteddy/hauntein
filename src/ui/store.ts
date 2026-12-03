@@ -24,7 +24,7 @@ import type { ErrorCode } from '../services/contracts';
 import { ServiceError, type Fallback } from '../services/errors';
 import { prepareImage } from '../services/image';
 import { findMatches, type Match } from '../services/match';
-import { isDemoMode } from '../services/mode';
+import { demoWeekVariant, isDemoMode } from '../services/mode';
 import { analyzeMeal } from '../services/vision';
 import type { FoodCandidate } from '../services/contracts';
 import {
@@ -203,7 +203,7 @@ export const useApp = create<AppState>((set, get) => {
         if (isDemoMode()) {
           storage = createMemoryStorage();
           const { buildDemoData } = await import('../demo/seed');
-          const seed = buildDemoData(today);
+          const seed = buildDemoData(today, demoWeekVariant());
           await storage.putSettings(seed.settings);
           for (const m of seed.meals) await storage.putMeal(m);
           for (const c of seed.checkins) await storage.putCheckin(c);
