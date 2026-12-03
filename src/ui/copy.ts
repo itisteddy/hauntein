@@ -45,3 +45,13 @@ export const CADENCE_LABEL = {
   daily: 'Daily',
   undisclosed: 'Prefer not to say',
 } as const;
+
+/** Headline for each meal reaction. Descriptive only: no praise, no scolding. */
+export const REACTION_HEADLINE = {
+  BANISHED_BY_MEAL: 'Banished by this meal',
+  BIG: 'Boo recoils. The low end moved a lot.',
+  SOME: 'Boo shifts back. The low end moved.',
+  CALM: 'Boo takes note. Logged and counted.',
+} as const;
+
+export const REACTION_REMINDER = 'Only the low end counts toward banishing the ghost.';

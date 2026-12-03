@@ -166,3 +166,13 @@ All application code, tests and spec checkbox updates were written by Kiro CLI 3
 - Decision: "week banished" means at least 3 logged days in the current week or cycle and every logged day Banished by the low estimate. The cycle model has no week-level threshold, so the 3-day minimum is a new, named constant; unlogged days are not counted as misses.
 - `.kiro/steering/haunted-ui.md` gained a short section on reaction motion, gap wording, state-not-by-colour and error copy.
 - No app code, tests or food data changed. Nothing deployed.
+
+
+### Product pass, step 2 of 4: meal reaction (R-A) and range copy (R-B)
+
+- `src/domain/reaction.ts`: pure `mealEffect(before, after, target)` and `reactionLine`. Gain is measured on the LOW end; `share` = lowGain / prior low gap (1 when the meal banishes the ghost or the gap was 0). Kinds: `BANISHED_BY_MEAL` (state changes to Banished), `BIG` (share ≥ 0.5, a threshold chosen here), `SOME`, `CALM` (share < 0.15, gain 0, or already Banished). `src/domain/gapCopy.ts`: pure `gapCopy(target, eaten)` returns state, headline and detail. A gap that would start at 0 reads "Up to N g to go"; under 1 g reads "Less than 1 g to go".
+- `logMeal` in the store is the only log path (photo review, manual, demo sample, accepted suggestion). It sets a transient `lastReaction` (not saved, not exported), cleared by `go`, `removeMeal`, delete, and the dismiss button. Paused tracking or no target gives no reaction.
+- `ReactionStrip` sits under Boo on Today. An always-mounted `role="status"` (sr-only) region carries the same words. Boo recoils in proportion to `share`; under reduced motion it is a static pose (`data-pose`) with the same text. It quiets after 8 s.
+- `gapCopy` is used on Today (meter and suggestion card), the Review totals ("After this meal: ...") and a worked example on About. Ghost Week has no gap text yet, so nothing changed there (ghost-week spec tasks).
+- Boo's `testId` prop keeps test ids unique when a second ghost is on the screen.
+- Tests: `tests/unit/reaction.test.ts`, `tests/property/reaction.prop.test.ts` (banished only when low end crosses; share monotonic in low gain; no range starting at 0), `tests/e2e/reaction.spec.ts`, `tests/e2e/gapcopy.spec.ts`. Old "N g to go" assertions updated. `npm run check`, `npm run build`, and the full Playwright suite (182 tests, both projects) pass. No network calls added; not deployed. Tasks 8-10 (trust explainer, error copy, claims audit) are left for later steps.

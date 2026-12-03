@@ -1,0 +1,107 @@
+import { useEffect } from 'react';
+import { useReducedMotion } from 'motion/react';
+import * as m from 'motion/react-m';
+import { reactionLine } from '../../domain/reaction';
+import { STATE_LABEL, REACTION_HEADLINE, REACTION_REMINDER } from '../copy';
+import { useApp } from '../store';
+import { Boo } from './Boo';
+
+/** Time before the reaction quiets itself. The meal stays in "Logged today". */
+export const REACTION_QUIET_MS = 8000;
+
+/**
+ * Boo's reaction to the meal just logged. The `role="status"` region is always mounted, so a screen
+ * reader announces the text when it changes. The visible card carries the same words.
+ */
+export function ReactionStrip() {
+  const reaction = useApp((s) => s.lastReaction);
+  const dismiss = useApp((s) => s.dismissReaction);
+  const reduced = useReducedMotion() ?? false;
+
+  const seq = reaction?.seq;
+  useEffect(() => {
+    if (seq === undefined) return;
+    const t = setTimeout(dismiss, REACTION_QUIET_MS);
+    return () => clearTimeout(t);
+  }, [seq, dismiss]);
+
+  const e = reaction?.effect;
+  const headline = e ? REACTION_HEADLINE[e.kind] : '';
+  const line = e ? reactionLine(e) : '';
+  const reminder =
+    e && reaction
+      ? e.kind === 'BANISHED_BY_MEAL'
+        ? `The low estimate is now ${Math.round(reaction.lowAfter)} g, past your ${reaction.target} g target.`
+        : REACTION_REMINDER
+      : '';
+  const share = e?.share ?? 0;
+  const calm = e?.kind === 'CALM';
+  // Bigger share closed: a larger recoil and a fainter ghost.
+  const recoil = e && !calm ? share : 0;
+  const pose = e ? `${e.kind.toLowerCase()}` : 'none';
+  const staticStyle = reduced
+    ? {
+        transform: `translateX(${(-8 * recoil).toFixed(1)}px) scale(${(1 - 0.2 * recoil).toFixed(3)})`,
+      }
+    : undefined;
+
+  return (
+    <div data-testid="reaction-region">
+      <div role="status" className="sr-only" data-testid="reaction-status">
+        {e ? `${headline} ${line} ${reminder}` : ''}
+      </div>
+      {e && reaction && (
+        <section
+          className="card reaction"
+          data-testid="reaction"
+          data-kind={e.kind}
+          data-pose={pose}
+          data-motion={reduced ? 'reduced' : 'full'}
+          data-state={e.stateAfter}
+          aria-label="Boo's reaction to your last meal"
+        >
+          <div className="flex items-center gap-3">
+            <m.div
+              key={reaction.seq}
+              style={staticStyle}
+              animate={
+                reduced || calm
+                  ? undefined
+                  : {
+                      x: [0, -14 * recoil, 0],
+                      scale: [1, 1 - 0.25 * recoil, 1],
+                    }
+              }
+              transition={{ duration: 0.9, ease: 'easeOut' }}
+            >
+              <Boo
+                state={e.stateAfter}
+                gapFraction={Math.max(0.1, 1 - share)}
+                size={56}
+                testId="reaction-boo"
+                label={`Boo the ghost, ${STATE_LABEL[e.stateAfter].toLowerCase()} after this meal`}
+              />
+            </m.div>
+            <div className="flex-1" aria-hidden="true">
+              <p className="m-0 font-bold" data-testid="reaction-headline">
+                {headline}
+              </p>
+              <p className="m-0" data-testid="reaction-line">
+                {line}
+              </p>
+              <p className="muted m-0" data-testid="reaction-note">
+                {reminder}
+              </p>
+            </div>
+            <button className="btn" onClick={dismiss} aria-label="Dismiss Boo's reaction">
+              Dismiss
+            </button>
+          </div>
+          <p className="muted m-0 mt-1 text-sm" aria-hidden="true">
+            Now: {STATE_LABEL[e.stateAfter]}
+          </p>
+        </section>
+      )}
+    </div>
+  );
+}

@@ -1,6 +1,8 @@
 import { useId, useState } from 'react';
-import { display, scale, sum } from '../domain/interval';
-import { itemProtein } from '../domain/model';
+import { gapCopy } from '../domain/gapCopy';
+import { eatenForDay } from '../domain/ghost';
+import { add, display, scale, sum } from '../domain/interval';
+import { itemProtein, toDayLogs } from '../domain/model';
 import { curatedEntries } from '../data/curated';
 import { fdcSourceUrl, type Match } from '../services/match';
 import { currentPortion, toFoodItem, type DraftItem } from './draft';
@@ -288,6 +290,9 @@ function AddFood() {
 
 export function Review() {
   const draft = useApp((s) => s.draft);
+  const settings = useApp((s) => s.settings);
+  const meals = useApp((s) => s.meals);
+  const today = useApp((s) => s.today);
   const { cancelDraft, confirmDraft, startManual, retryPhoto } = useApp.getState();
   if (!draft) return null;
 
@@ -353,6 +358,11 @@ export function Review() {
   const matched = draft.items.filter((i) => i.match);
   const total = sum(matched.map((i) => scale(currentPortion(i), i.match!.proteinPer100g)));
   const allMatched = draft.items.length > 0 && matched.length === draft.items.length;
+  const target = settings?.targetGrams;
+  const after =
+    target !== undefined && !settings?.pauseTracking && matched.length > 0
+      ? gapCopy(target, add(eatenForDay(toDayLogs(meals), today), total))
+      : null;
 
   return (
     <>
@@ -380,6 +390,12 @@ export function Review() {
         <p className="m-0 text-lg font-bold" data-testid="meal-total">
           {display(total)} protein
         </p>
+        {after && (
+          <p className="mb-0 mt-2" data-testid="meal-after">
+            <strong>After this meal: {after.headline}.</strong>{' '}
+            <span className="muted">{after.detail}</span>
+          </p>
+        )}
         {!allMatched && draft.items.length > 0 && (
           <p className="muted mb-0">Every food needs a match before it can be logged.</p>
         )}

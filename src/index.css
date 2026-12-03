@@ -63,6 +63,12 @@ body {
   padding: 1rem;
   margin-top: 1rem;
 }
+.card.reaction {
+  border-color: var(--color-line);
+}
+.card.reaction[data-kind='BANISHED_BY_MEAL'] {
+  border-color: var(--color-accent);
+}
 .card.warn {
   border-color: var(--color-pumpkin);
 }

@@ -5,7 +5,9 @@ import { display, fogLevel, scale } from '../domain/interval';
 import { mealProtein, toDayLogs } from '../domain/model';
 import type { AppetiteHint } from '../domain/suggest';
 import { suggestFromCurated } from '../data/curated';
+import { gapCopy } from '../domain/gapCopy';
 import { BooSays } from './parts/Boo';
+import { ReactionStrip } from './parts/ReactionStrip';
 import { EmptyState } from './parts/States';
 import { STATE_LABEL } from './copy';
 import { useApp } from './store';
@@ -154,6 +156,7 @@ export function Today() {
 
   const state = ghostState(target, eaten);
   const gap = gapOf(target, eaten);
+  const copy = gapCopy(target, eaten);
   const suggestion = state === 'BANISHED' ? null : suggestFromCurated(gap, settings.excluded, hint);
   const fog = fogLevel(eaten);
   const gapFraction = Math.min(1, gap.hi / target);
@@ -174,6 +177,7 @@ export function Today() {
       <BooSays state={state} fog={fog} gapFraction={gapFraction}>
         {line}
       </BooSays>
+      <ReactionStrip />
 
       <section
         className="card"
@@ -204,9 +208,14 @@ export function Today() {
           Eaten so far: {display(eaten)} of {target} g
         </p>
         {state !== 'BANISHED' && (
-          <p className="m-0 font-bold" data-testid="to-go">
-            {display(gap)} to go
-          </p>
+          <>
+            <p className="m-0 font-bold" data-testid="to-go">
+              {copy.headline}
+            </p>
+            <p className="muted m-0" data-testid="gap-detail">
+              {copy.detail}
+            </p>
+          </>
         )}
       </section>
 
@@ -215,6 +224,9 @@ export function Today() {
           <h2 className="h2" id="sugg-title">
             A small idea from Boo
           </h2>
+          <p className="m-0 font-bold" data-testid="sugg-gap">
+            {copy.headline}
+          </p>
           <ul className="m-0 list-none p-0">
             {suggestion.foods.map((f) => (
               <li key={f.id}>

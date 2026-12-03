@@ -47,17 +47,17 @@ Depends on `nutrition-engine` and, for live photos, `meal-vision-pipeline`. Demo
 
 Spec first. Tasks 6.1 onward are implementation and are not started. No new network calls, accounts, nutrients or social features. Do not edit curated or USDA food data files.
 
-- [ ] 6. Meal reaction (R-A)
-  - [ ] 6.1 Add the pure `mealEffect` helper plus unit and fast-check tests.
+- [x] 6. Meal reaction (R-A)
+  - [x] 6.1 Add the pure `mealEffect` helper plus unit and fast-check tests.
     - _Requirements: 12.1–12.5_
-  - [ ] 6.2 Route all log paths through one store action that sets a transient `lastReaction`.
+  - [x] 6.2 Route all log paths through one store action that sets a transient `lastReaction`.
     - _Requirements: 12.1, 12.9_
-  - [ ] 6.3 Build the Today reaction strip: Boo recoil/fade scaled by `share`, distinct banished-by-this-meal reaction, calm reaction, one-line text, dismiss button, auto-quiet, reduced-motion static pose, always-mounted `role="status"`.
+  - [x] 6.3 Build the Today reaction strip: Boo recoil/fade scaled by `share`, distinct banished-by-this-meal reaction, calm reaction, one-line text, dismiss button, auto-quiet, reduced-motion static pose, always-mounted `role="status"`.
     - _Requirements: 12.2–12.8, 12.10_
-- [ ] 7. Range copy (R-B)
-  - [ ] 7.1 Add `gapCopy` plus tests that no output contains "0–" and that numbers match the gap.
+- [x] 7. Range copy (R-B)
+  - [x] 7.1 Add `gapCopy` plus tests that no output contains "0–" and that numbers match the gap.
     - _Requirements: 13.1–13.5_
-  - [ ] 7.2 Use `gapCopy` on Today, the suggestion card, Review totals, About and Ghost Week.
+  - [x] 7.2 Use `gapCopy` on Today, the suggestion card, Review totals, About and Ghost Week.
     - _Requirements: 13.6, 13.7_
 - [ ] 8. Trust explainer (R-D)
   - [ ] 8.1 Add `TrustExplainer` (`<details>`) to Meal Review for photo, manual and demo reviews.

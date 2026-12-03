@@ -7,7 +7,7 @@ test.describe('today: ghost meter and suggestions', () => {
     await onboard(page, { target: '100 g' });
     await expect(page.getByTestId('state-label')).toHaveText('Haunting');
     await expect(page.getByTestId('eaten')).toContainText('Eaten so far: 0 g of 100 g');
-    await expect(page.getByTestId('to-go')).toHaveText('100 g to go');
+    await expect(page.getByTestId('to-go')).toHaveText('About 100 g to go');
     await expect(page.getByTestId('boo-fog').first()).toHaveCSS('opacity', '0');
     await expect(
       page.getByText('Nothing logged yet today. Snap a meal, or try one of my ideas below.'),
@@ -25,7 +25,8 @@ test.describe('today: ghost meter and suggestions', () => {
     const [lo, hi] = await rangeOf(page.getByTestId('eaten'));
     expect(lo).toBeGreaterThan(0);
     expect(hi).toBeGreaterThan(lo);
-    await expect(page.getByTestId('to-go')).toHaveText(/^\d+–\d+ g to go$/);
+    await expect(page.getByTestId('to-go')).toHaveText('Your target is inside the range');
+    await expect(page.getByTestId('gap-detail')).toContainText(/low estimate is \d+ g short/);
     await expect(page.getByTestId('boo').first()).not.toHaveAttribute('data-fog', '0.00');
     const opacity = Number(
       await page
@@ -42,7 +43,7 @@ test.describe('today: ghost meter and suggestions', () => {
   }, testInfo) => {
     await onboard(page, { target: '100 g' });
     await expect(page.getByTestId('state-label')).toHaveText('Haunting');
-    await expect(page.getByTestId('to-go')).toHaveText('100 g to go');
+    await expect(page.getByTestId('to-go')).toHaveText('About 100 g to go');
     await expect(page.getByTestId('boo').first()).toHaveAttribute('data-state', 'HAUNTING');
     const card = page.getByTestId('suggestion');
     await expect(card).toBeVisible();

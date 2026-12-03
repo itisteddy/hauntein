@@ -1,6 +1,14 @@
+import { gapCopy } from '../domain/gapCopy';
 import { BooSays } from './parts/Boo';
 import { DISCLAIMER, FREE_TIER_NOTICE, USDA_CREDIT } from './copy';
 import { useApp } from './store';
+
+/** Worked example for a 100 g target. The words come from the same function the meter uses. */
+const EXAMPLES = [
+  { eaten: 'Eaten 40–70 g', range: { lo: 40, hi: 70 } },
+  { eaten: 'Eaten 88–130 g', range: { lo: 88, hi: 130 } },
+  { eaten: 'Eaten 100–140 g', range: { lo: 100, hi: 140 } },
+] as const;
 
 export function About() {
   const go = useApp((s) => s.go);
@@ -28,6 +36,20 @@ export function About() {
           A photo reader names foods and guesses a portion range. Protein grams come only from USDA
           FoodData Central, so every amount is shown as a range until you tighten it.
         </p>
+        <p className="mt-0">
+          The ghost is banished only when the low end of the range reaches your target. Example with
+          a 100 g target:
+        </p>
+        <ul className="mt-0" data-testid="about-example">
+          {EXAMPLES.map((x) => {
+            const c = gapCopy(100, x.range);
+            return (
+              <li key={x.eaten}>
+                {x.eaten}: <strong>{c.headline}.</strong> {c.detail}
+              </li>
+            );
+          })}
+        </ul>
         <p className="mb-0" data-testid="usda-credit">
           {USDA_CREDIT}
         </p>

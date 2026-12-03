@@ -1,6 +1,15 @@
 import { create } from 'zustand';
 import type { Checkin, Hunger } from '../domain/cycle';
-import type { FoodItem, LoggedMeal, Settings } from '../domain/model';
+import { eatenForDay } from '../domain/ghost';
+import { add } from '../domain/interval';
+import {
+  mealProtein,
+  toDayLogs,
+  type FoodItem,
+  type LoggedMeal,
+  type Settings,
+} from '../domain/model';
+import { mealEffect, type MealEffect } from '../domain/reaction';
 import type { CuratedFood } from '../domain/suggest';
 import type { PortionChoice } from '../domain/tighten';
 import { localDateOf } from '../services/clock';
@@ -29,6 +38,15 @@ import {
 
 export type Screen = 'today' | 'week' | 'settings' | 'about' | 'review';
 
+/** Transient, never saved or exported. `seq` changes on every log so the animation replays. */
+export interface Reaction {
+  seq: number;
+  effect: MealEffect;
+  target: number;
+  /** LOW end of today's eaten protein after the meal. */
+  lowAfter: number;
+}
+
 export interface DraftError {
   message: string;
   fallbacks: Fallback[];
@@ -55,9 +73,11 @@ interface AppState {
   checkins: Checkin[];
   screen: Screen;
   draft: Draft | null;
+  lastReaction: Reaction | null;
 
   init(): Promise<void>;
   go(screen: Screen): void;
+  dismissReaction(): void;
   completeOnboarding(settings: Settings): Promise<void>;
   saveSettings(patch: Partial<Settings>): Promise<void>;
   addMeal(items: FoodItem[]): Promise<void>;
@@ -84,6 +104,7 @@ interface AppState {
 let storage: Storage = createMemoryStorage();
 let initPromise: Promise<void> | null = null;
 let lastFile: File | null = null;
+let reactionSeq = 0;
 
 const GENERIC_ERROR: DraftError = {
   message: "Boo couldn't read that file. Try another photo, or add the meal by hand.",
@@ -145,7 +166,23 @@ export const useApp = create<AppState>((set, get) => {
     const now = new Date();
     const meal = mealFrom(items, now, localDateOf(now));
     await storage.putMeal(meal);
-    set((s) => ({ meals: [...s.meals, meal], today: localDateOf(now) }));
+    reactionSeq += 1;
+    set((s) => {
+      const day = meal.localDate;
+      const target = s.settings?.targetGrams;
+      let lastReaction: Reaction | null = null;
+      if (target !== undefined && !s.settings?.pauseTracking) {
+        const before = eatenForDay(toDayLogs(s.meals), day);
+        const after = add(before, mealProtein(meal));
+        lastReaction = {
+          seq: reactionSeq,
+          effect: mealEffect(before, after, target),
+          target,
+          lowAfter: after.lo,
+        };
+      }
+      return { meals: [...s.meals, meal], today: day, lastReaction };
+    });
   }
 
   return {
@@ -158,6 +195,7 @@ export const useApp = create<AppState>((set, get) => {
     checkins: [],
     screen: 'today',
     draft: null,
+    lastReaction: null,
 
     init() {
       initPromise ??= (async () => {
@@ -193,7 +231,11 @@ export const useApp = create<AppState>((set, get) => {
     },
 
     go(screen) {
-      set({ screen, draft: null, today: localDateOf() });
+      set({ screen, draft: null, today: localDateOf(), lastReaction: null });
+    },
+
+    dismissReaction() {
+      set({ lastReaction: null });
     },
 
     async completeOnboarding(settings) {
@@ -213,7 +255,7 @@ export const useApp = create<AppState>((set, get) => {
 
     async removeMeal(id) {
       await storage.deleteMeal(id);
-      set((s) => ({ meals: s.meals.filter((m) => m.id !== id) }));
+      set((s) => ({ meals: s.meals.filter((m) => m.id !== id), lastReaction: null }));
     },
 
     async setCheckin(hunger) {
@@ -248,7 +290,14 @@ export const useApp = create<AppState>((set, get) => {
         globalThis.location.assign(globalThis.location.pathname);
         return;
       }
-      set({ settings: null, meals: [], checkins: [], screen: 'today', draft: null });
+      set({
+        settings: null,
+        meals: [],
+        checkins: [],
+        screen: 'today',
+        draft: null,
+        lastReaction: null,
+      });
     },
 
     async startPhoto(file) {

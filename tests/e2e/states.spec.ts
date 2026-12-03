@@ -5,7 +5,7 @@ test.describe('empty states and storage fallback', () => {
     await onboard(page, { target: '100 g' });
     await expect(page.getByTestId('empty-state')).toContainText('No meals logged yet');
     await expect(page.getByTestId('state-label')).toHaveText('Haunting');
-    await expect(page.getByTestId('to-go')).toHaveText('100 g to go');
+    await expect(page.getByTestId('to-go')).toHaveText('About 100 g to go');
     await checkScreen(page, testInfo, 'states', '1-today-empty');
   });
 

@@ -14,6 +14,8 @@ interface BooProps {
   size?: number;
   /** Replaces the default accessible name. */
   label?: string;
+  /** Test id of the wrapper. Only one `boo` per screen; extra ghosts pass their own. */
+  testId?: string;
 }
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, Number.isFinite(n) ? n : 0));
@@ -25,7 +27,14 @@ const SPARKS = [
 ];
 
 /** Boo, the guiding ghost. Animated unless the system asks for reduced motion. */
-export function Boo({ state, fog = 0, gapFraction = 1, size = 96, label }: BooProps) {
+export function Boo({
+  state,
+  fog = 0,
+  gapFraction = 1,
+  size = 96,
+  label,
+  testId = 'boo',
+}: BooProps) {
   const reduced = useReducedMotion() ?? false;
   const look = fogLook(fog);
   const opacity = state === 'BANISHED' ? 0.5 : 0.55 + 0.45 * clamp01(gapFraction);
@@ -43,14 +52,14 @@ export function Boo({ state, fog = 0, gapFraction = 1, size = 96, label }: BooPr
   return (
     <div
       className="boo relative inline-flex flex-col items-center"
-      data-testid="boo"
+      data-testid={testId}
       data-state={state}
       data-motion={reduced ? 'reduced' : 'full'}
       data-fog={clamp01(fog).toFixed(2)}
     >
       <div
         className="boo-fog"
-        data-testid="boo-fog"
+        data-testid={`${testId}-fog`}
         aria-hidden="true"
         style={{ opacity: look.opacity, transform: `scale(${look.scale})` }}
       />
@@ -63,7 +72,7 @@ export function Boo({ state, fog = 0, gapFraction = 1, size = 96, label }: BooPr
           <span
             key={i}
             className="boo-spark"
-            data-testid="boo-spark"
+            data-testid={`${testId}-spark`}
             aria-hidden="true"
             style={{ left: `calc(50% + ${sp.x})`, animationDelay: `${sp.delay}s` }}
           />
@@ -107,7 +116,7 @@ export function Boo({ state, fog = 0, gapFraction = 1, size = 96, label }: BooPr
         </svg>
       </m.div>
       {reduced && state === 'BANISHED' && (
-        <span className="badge" data-testid="boo-badge" aria-hidden="true">
+        <span className="badge" data-testid={`${testId}-badge`} aria-hidden="true">
           Banished
         </span>
       )}
