@@ -284,3 +284,9 @@ Both were fixed by Kiro CLI with regression tests.
 ### Test counts (step 3 of 3)
 
 - README test statement updated: `npm run check` runs 283 unit and property tests; Playwright runs 264 tests (132 per viewport, 1280x800 and 390x844) and passed 264/264 against the live site twice in a row on December 2, 2026. Earlier log entries keep the counts that were true at the time.
+
+### Kiro CLI agent `hauntein-dev`: spec pass (step 1 of 2)
+
+- Added `.kiro/specs/kiro-cli-agent/` (requirements, design, tasks; all tasks unchecked). It specifies a project CLI agent, `scripts/hook-log.mjs` as the single hook entry point, `scripts/hook-summary.mjs`, and an append-only `docs/hook-log.jsonl`.
+- Basis: on this machine, custom-agent hooks fired in headless `kiro-cli chat --no-interactive --agent <name>` with a small demo agent outside this repository. The IDE-format files in `.kiro/hooks` have not been observed running and are not claimed.
+- Not done yet: the agent file, scripts, tests, the log and `docs/kiro-cli-agent.md`. No hook firings are recorded for `hauntein-dev`.
