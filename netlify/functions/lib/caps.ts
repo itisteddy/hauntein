@@ -8,7 +8,7 @@ import { getStore } from '@netlify/blobs';
  */
 
 export const HARD_MAX_CAP = 1000;
-export const DEFAULT_CAPS = { ip: 3, day: 20, month: 300 } as const;
+export const DEFAULT_CAPS = { ip: 3, day: 50, month: 300 } as const;
 export const MAX_ATTEMPTS = 6;
 const STORE_TIMEOUT_MS = 2500;
 

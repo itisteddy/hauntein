@@ -4,6 +4,7 @@ import {
   applyOverride,
   capKeys,
   createMemoryCapStore,
+  DEFAULT_CAPS,
   HARD_MAX_CAP,
   MAX_ATTEMPTS,
   reserve,
@@ -13,7 +14,7 @@ import {
 } from '../../netlify/functions/lib/caps';
 
 const T = Date.UTC(2026, 0, 15, 12);
-const L: CapLimits = { ip: 3, day: 20, month: 300 };
+const L: CapLimits = { ip: 3, day: 50, month: 300 };
 const allowed = async (s: CapStore, ip: string, now: number, limits = L) =>
   (await reserve(s, ip, now, limits)).ok;
 
@@ -136,6 +137,13 @@ describe('cap counters', () => {
 });
 
 describe('cap configuration', () => {
+  it('defaults are 3 per IP, 50 per day and 300 per month', () => {
+    expect(DEFAULT_CAPS).toEqual({ ip: 3, day: 50, month: 300 });
+    expect(resolveCaps({})).toEqual({ ip: 3, day: 50, month: 300 });
+  });
+  it('env overrides the daily default', () => {
+    expect(resolveCaps({ VISION_DAILY_CAP: '20' })).toEqual({ ip: 3, day: 20, month: 300 });
+  });
   it('uses defaults for missing, invalid or negative env values', () => {
     for (const v of [undefined, '', 'abc', '-1', '1.5', '3e2', ' ']) {
       expect(
