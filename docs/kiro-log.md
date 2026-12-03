@@ -280,3 +280,7 @@ Both were fixed by Kiro CLI with regression tests.
 - R-H: `DEFAULT_CAPS` is now `{ ip: 3, day: 50, month: 300 }`. `.env.example` and the README env section show 50. Overrides, digit-string validation and the hard maximum of 1000 are unchanged. Earlier log entries that say 20 describe what was true at the time.
 - R-I: the Review explainer now says protein per 100 g comes from USDA FoodData Central values, that the curated foods are checked against it, and that the model never supplies protein. The source badge for unmatched curated foods reads "Curated list".
 - Tests: `tests/unit/error-voice.test.ts` (every `ErrorCode`, `FN_MESSAGES`, and the messages the functions return for NOT_CONFIGURED, CAP_UNAVAILABLE, bad query and wrong method), `tests/unit/caps.test.ts` (defaults 3/50/300, env override), `tests/unit/retry-hint.test.ts`, and `tests/e2e/announce.spec.ts` (every `ErrorCode` from mocked `/api/vision` inside `role="alert"`, every code from mocked `/api/fdc` inside `role="status"`, axe, no overflow, private-mode alert, no "bundled"). No real network calls; `src/data/curated-foods.json` untouched; not deployed.
+
+### Test counts (step 3 of 3)
+
+- README test statement updated: `npm run check` runs 283 unit and property tests; Playwright runs 264 tests (132 per viewport, 1280x800 and 390x844) and passed 264/264 against the live site twice in a row on December 2, 2026. Earlier log entries keep the counts that were true at the time.
